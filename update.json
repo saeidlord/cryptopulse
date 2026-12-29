@@ -1,0 +1,10 @@
+{
+  "versionName": "5.5",
+  "versionCode": 46,
+  "apkUrlB64": "https://raw.githubusercontent.com/saeidlord/cryptopulse/main/cryptopulse.apk.b64",
+  "apkUrl": "https://github.com/saeidlord/cryptopulse",
+  "sha256": "53c046ab78eede5b2e1418f93dbedda6054befc3731271caa926fe6c15f3716a",
+  "sizeBytes": 693974,
+  "publishedAt": "2026-12-29",
+  "notesFa": "• 🔄 آپدیت داخل برنامه فعال شد: از این نسخه، کریپتوپالس خودش از مخزن رسمی گیت‌هاب (github.com/saeidlord/cryptopulse) نسخه جدید را بررسی می‌کند، داخل برنامه آلارم و بنر می‌دهد و با زدن «دانلود و نصب آپدیت» فایل را داخل خود برنامه دانلود و صحتش (اندازه و SHA-256) را بررسی می‌کند؛ نصب نهایی را اندروید با تأیید خودت انجام می‌دهد.\n• سازنده: سعید اسعدی. برنامه قبلی را حذف نکن؛ آپدیت روی همان نصب می‌شود و داده‌هایت می‌ماند."
+}
