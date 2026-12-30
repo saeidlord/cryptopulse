@@ -1,14 +1,14 @@
 {
-  "versionName": "8.0",
-  "versionCode": 71,
+  "versionName": "8.1",
+  "versionCode": 72,
   "apkUrlB64": "https://raw.githubusercontent.com/saeidlord/cryptopulse/main/cryptopulse.apk.b64",
   "apkUrl": "https://github.com/saeidlord/cryptopulse",
-  "sha256": "ebe52dc8a07442865ff2e8ead4a6ebb749085b0d527ed2dc4e59f57ac86e19b2",
-  "sizeBytes": 743207,
+  "sha256": "61b0872af42f1d10d42fd4361898741ed482cfe35bbb08017e6fd2bf19973850",
+  "sizeBytes": 747303,
   "publishedAt": "2026-12-30",
   "addedFa": [
-    "سرور کریپتوپالس: ۱۴ ارز، همگام‌سازی آلارم‌ها و آلارم‌های ازدست‌رفته."
+    "سیگنال و خلاصه سرور برای همان ۱۴ ارز."
   ],
   "fixedFa": [],
-  "notesFa": "✨ سرور کریپتوپالس: ۱۴ ارز، همگام‌سازی آلارم‌ها و آلارم‌های ازدست‌رفته.\nسازنده: سعید اسعدی. برنامه قبلی را حذف نکن."
+  "notesFa": "✨ سیگنال و خلاصه سرور برای همان ۱۴ ارز.\nسازنده: سعید اسعدی. برنامه قبلی را حذف نکن."
 }
