@@ -1,14 +1,14 @@
 {
-  "versionName": "8.5",
-  "versionCode": 76,
+  "versionName": "8.6",
+  "versionCode": 77,
   "apkUrlB64": "https://raw.githubusercontent.com/saeidlord/cryptopulse/main/cryptopulse.apk.b64",
   "apkUrl": "https://github.com/saeidlord/cryptopulse",
-  "sha256": "d71d314b5c4b6594e9741488af8af014c7022c0abc9eeadd0642c661dfcaffac",
+  "sha256": "606cd17bd236c87125b783ea2a8cc2e829dd0daa8fcf403dfd7104135042d1cb",
   "sizeBytes": 751399,
   "publishedAt": "2026-12-30",
   "addedFa": [
-    "پیام تلگرام با عکس گرافیکی کوچک چسبیده به همان پیام و کانترکت شبکه‌های مختلف."
+    "نتیجه سیگنال‌ها و نرخ برد، خلاصه صبحگاهی/شبانه، نهنگ، فیوچرز، خبر، ایردراپ و دلیل اطمینان."
   ],
   "fixedFa": [],
-  "notesFa": "✨ پیام تلگرام با عکس کوچک چسبیده و کانترکت شبکه‌ها.\nسازنده: سعید اسعدی. برنامه قبلی را حذف نکن."
+  "notesFa": "✨ نتیجه سیگنال و نرخ برد، خلاصه صبح/شب، نهنگ، فیوچرز، خبر، ایردراپ و دلیل اطمینان.\nسازنده: سعید اسعدی. برنامه قبلی را حذف نکن."
 }
