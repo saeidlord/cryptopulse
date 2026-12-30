@@ -1,14 +1,14 @@
 {
-  "versionName": "8.4",
-  "versionCode": 75,
+  "versionName": "8.5",
+  "versionCode": 76,
   "apkUrlB64": "https://raw.githubusercontent.com/saeidlord/cryptopulse/main/cryptopulse.apk.b64",
   "apkUrl": "https://github.com/saeidlord/cryptopulse",
-  "sha256": "2c0a871713794db81f4b0080bf812384f3c1f97e72cd77a1dd94ce69d66e9ff6",
+  "sha256": "d71d314b5c4b6594e9741488af8af014c7022c0abc9eeadd0642c661dfcaffac",
   "sizeBytes": 751399,
   "publishedAt": "2026-12-30",
   "addedFa": [
-    "بخش‌های سروری بازار، فیوچرز، نهنگ، خبر، ایردراپ و طلا/نقره؛ فیلتر اطمینان سیگنال و پامپ."
+    "پیام تلگرام با عکس گرافیکی کوچک چسبیده به همان پیام و کانترکت شبکه‌های مختلف."
   ],
   "fixedFa": [],
-  "notesFa": "✨ بخش‌های سروری و فیلتر اطمینان سیگنال و پامپ اضافه شد.\nسازنده: سعید اسعدی. برنامه قبلی را حذف نکن."
+  "notesFa": "✨ پیام تلگرام با عکس کوچک چسبیده و کانترکت شبکه‌ها.\nسازنده: سعید اسعدی. برنامه قبلی را حذف نکن."
 }
