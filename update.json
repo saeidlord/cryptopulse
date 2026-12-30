@@ -1,14 +1,16 @@
 {
-  "versionName": "8.1",
-  "versionCode": 72,
+  "versionName": "8.2",
+  "versionCode": 73,
   "apkUrlB64": "https://raw.githubusercontent.com/saeidlord/cryptopulse/main/cryptopulse.apk.b64",
   "apkUrl": "https://github.com/saeidlord/cryptopulse",
-  "sha256": "61b0872af42f1d10d42fd4361898741ed482cfe35bbb08017e6fd2bf19973850",
+  "sha256": "6a5d89dab7a76297e9cd134c81e86b6763b6011a9ed9f9780e6ab70c1ebd017d",
   "sizeBytes": 747303,
   "publishedAt": "2026-12-30",
   "addedFa": [
-    "سیگنال و خلاصه سرور برای همان ۱۴ ارز."
+    "اسکنر پامپ سرور در تب پامپ/دامپ."
   ],
-  "fixedFa": [],
-  "notesFa": "✨ سیگنال و خلاصه سرور برای همان ۱۴ ارز.\nسازنده: سعید اسعدی. برنامه قبلی را حذف نکن."
+  "fixedFa": [
+    "خطای دکمه بروزرسانی رفع شد؛ قطع یک منبع دیگر کل بروزرسانی را ناموفق نشان نمی‌دهد."
+  ],
+  "notesFa": "✨ اسکنر پامپ سرور اضافه شد.\n🛠️ خطای دکمه بروزرسانی رفع شد.\nسازنده: سعید اسعدی. برنامه قبلی را حذف نکن."
 }
