@@ -1,14 +1,14 @@
 {
-  "versionName": "9.0",
-  "versionCode": 81,
+  "versionName": "9.1",
+  "versionCode": 82,
   "apkUrlB64": "https://raw.githubusercontent.com/saeidlord/cryptopulse/main/cryptopulse.apk.b64",
   "apkUrl": "https://github.com/saeidlord/cryptopulse",
-  "sha256": "283d6dbb971b8fe8dcc1aee6941961bdb8f19954c433f73ce8ddb963c6d1b3c7",
+  "sha256": "a8c0da95424e3b42f907254e77280c719106f4a1bb761b56803c2407eb40f2b1",
   "sizeBytes": 751399,
   "publishedAt": "2026-12-30",
   "addedFa": [],
   "fixedFa": [
-    "دکمه بروزرسانی اسکنر سرور درست شد: فقط اسکنر را فوری بروزرسانی می‌کند و ساعت آخرین بروزرسانی را نشان می‌دهد."
+    "کش قدیمی صفحه برنامه قطع شد تا بعد از هر آپدیت، نسخه جدید حتماً دیده شود؛ تنظیمات دسته‌بندی آیکونی است."
   ],
-  "notesFa": "✨ دکمه بروزرسانی اسکنر سرور درست شد.\nسازنده: سعید اسعدی. برنامه قبلی را حذف نکن."
+  "notesFa": "✨ تنظیمات آیکونی و دسته‌بندی‌شده؛ کش قدیمی قطع شد.\nسازنده: سعید اسعدی. برنامه قبلی را حذف نکن."
 }
