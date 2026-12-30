@@ -1,14 +1,14 @@
 {
-  "versionName": "9.2",
-  "versionCode": 83,
+  "versionName": "9.3",
+  "versionCode": 84,
   "apkUrlB64": "https://raw.githubusercontent.com/saeidlord/cryptopulse/main/cryptopulse.apk.b64",
   "apkUrl": "https://github.com/saeidlord/cryptopulse",
-  "sha256": "3cc867b66c96298e4ab24ce529a1661a087218ff32eb0b6cc73b75ad71d709ac",
+  "sha256": "473c832a4aab2b4c0014492004da8acc664db5f9e064e2205e0797ab531b7632",
   "sizeBytes": 751399,
   "publishedAt": "2026-12-30",
   "addedFa": [],
   "fixedFa": [
-    "تنظیمات دسته‌بندی آیکونی و قطع کش قدیمی؛ شماره نسخه بالای تنظیمات دیده می‌شود."
+    "دسته‌بندی تنظیمات مستقل شد تا حتی با خطای داخلی برنامه هم هر قسمت داخل آیکون خودش باشد."
   ],
   "notesFa": "✨ تنظیمات آیکونی و دسته‌بندی‌شده.\nسازنده: سعید اسعدی. برنامه قبلی را حذف نکن."
 }
