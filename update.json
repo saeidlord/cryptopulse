@@ -1,14 +1,14 @@
 {
-  "versionName": "8.8",
-  "versionCode": 79,
+  "versionName": "8.9",
+  "versionCode": 80,
   "apkUrlB64": "https://raw.githubusercontent.com/saeidlord/cryptopulse/main/cryptopulse.apk.b64",
   "apkUrl": "https://github.com/saeidlord/cryptopulse",
-  "sha256": "1a53b43472b34f30c053126fd4a587841bbae5035f0f0da98b834b8fce79c76c",
+  "sha256": "f52df49368de2b930eeb7bc080583c9829b76168b206ef25585184503800bfd5",
   "sizeBytes": 751399,
   "publishedAt": "2026-12-30",
   "addedFa": [],
   "fixedFa": [
-    "توضیحات ریز حذف و تنظیمات مرتب و خلوت شد."
+    "توضیحات ریز حذف شد؛ تنظیمات با آیکون دسته‌ها مرتب شد و هر قسمت داخل آیکون خودش است."
   ],
-  "notesFa": "✨ توضیحات ریز حذف و تنظیمات مرتب و خلوت شد.\nسازنده: سعید اسعدی. برنامه قبلی را حذف نکن."
+  "notesFa": "✨ توضیحات ریز حذف شد؛ تنظیمات با آیکون دسته‌ها مرتب شد و هر قسمت داخل آیکون خودش است.\nسازنده: سعید اسعدی. برنامه قبلی را حذف نکن."
 }
