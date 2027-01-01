@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>کریپتوپالس — نبض زنده بازار ارز دیجیتال</title>
+<link rel="stylesheet" href="styles.css">
+
+</head>
+<body>
+<div id="toast"></div>
+<div id="alarmBanner" onclick="alarmBannerTap()"><button class="abClose" onclick="event.stopPropagation();hideAlarmBanner()">بستن ✕</button><b id="abTitle"></b><div class="abBody" id="abBody"></div><div class="abBody" style="opacity:.85">برای دیدن جزئیات ارز روی بنر بزن</div></div>
+<div id="updateBanner" style="position:fixed;top:10px;left:10px;right:10px;z-index:95;display:none;border-radius:18px;padding:14px 15px;color:#fff;box-shadow:0 14px 38px rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.55);background:linear-gradient(135deg,#5b21b6,#2563eb)"><b id="updTitle" style="font-size:17px;display:block;line-height:1.7"></b><div id="updBody" style="font-size:13px;line-height:1.9;white-space:pre-line"></div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" style="flex:1" onclick="downloadUpdate()">⬇️ دانلود آپدیت</button><button class="btn" style="flex:1" onclick="snoozeUpdate()">⏰ بعداً (۲۴ ساعت)</button></div></div>
+<div id="changelogSheet" style="position:fixed;inset:0;z-index:120;display:none;background:rgba(0,0,0,.55);padding:14px;overflow:auto"><div style="max-width:560px;margin:24px auto;background:var(--card,#fff);color:var(--txt);border-radius:20px;padding:18px;box-shadow:0 18px 50px rgba(0,0,0,.45)"><h2 id="clTitle" style="margin:0 0 6px"></h2><div id="clBody" style="line-height:2;font-size:14px"></div><button class="btn" style="width:100%;font-size:16px;padding:14px;margin-top:12px" onclick="closeChangelog()">✅ فهمیدم</button></div></div>
+<div id="buyConfirm" onclick="if(event.target===this)closeBuyConfirm()"><div class="sheet"><div id="buyConfirmBody"></div>
+<div style="display:flex;gap:9px;margin-top:14px"><button class="buyNowBtn" style="flex:1.4;margin-top:0" id="buyConfirmGo" onclick="confirmOpenBuy()">✅ مطمئنم، برو به صرافی</button><button class="btn" style="flex:1" onclick="closeBuyConfirm()">انصراف</button></div></div></div>
+<div id="shareSheet" onclick="if(event.target===this)closeShareSheet()"><div class="sheet"><div style="text-align:center"><svg class="appLogo" width="64" height="64" viewBox="0 0 108 108" role="img" aria-label="لوگوی کریپتوپالس" style="vertical-align:middle;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.35)"><defs><linearGradient id="lgs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#071030"/><stop offset=".45" stop-color="#4c1d95"/><stop offset=".8" stop-color="#0891b2"/><stop offset="1" stop-color="#059669"/></linearGradient><radialGradient id="cgs" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fde68a"/><stop offset=".55" stop-color="#fbbf24"/><stop offset="1" stop-color="#d97706"/></radialGradient></defs><rect width="108" height="108" rx="24" fill="url(#lgs)"/><circle cx="54" cy="54" r="30" fill="#92400e"/><circle cx="54" cy="52" r="30" fill="url(#cgs)"/><circle cx="54" cy="52" r="23" fill="none" stroke="#fef3c7" stroke-width="2.5"/><polyline points="34,60 45,60 50,48 56,70 61,56 70,46" fill="none" stroke="#047857" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><polyline points="34,60 45,60 50,48 56,70 61,56 70,46" fill="none" stroke="#34ffc4" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><polygon points="80,38 71,39 78,47" fill="#34ffc4"/><path d="M82 22 l1.6 5 5 1.6 -5 1.6 -1.6 5 -1.6 -5 -5 -1.6 5 -1.6z" fill="#fff"/></svg></div><h3>📤 اشتراک‌گذاری برنامه «کریپتوپالس»</h3>
+<p class="small">فایل نصب (APK) همین نسخه یا متن معرفی را برای دیگران بفرست؛ داده شخصی، تنظیمات و پورتفوی داخل فایل ارسالی نیست. سازنده: <b>سعید اسعدی</b></p>
+<button class="btn" onclick="shareSheetAction('apk')">📤 ارسال فایل برنامه (APK) با همه برنامه‌ها</button>
+<button class="btn" onclick="shareSheetAction('shareit')">📡 ارسال با SHAREit</button>
+<button class="btn" onclick="shareSheetAction('quickshare')">⚡ ارسال با Quick Share / بلوتوث</button>
+<button class="btn" onclick="shareSheetAction('bluetooth')">🔵 ارسال با بلوتوث</button>
+<button class="btn" onclick="shareSheetAction('telegram')">✈️ ارسال با تلگرام</button>
+<button class="btn" onclick="shareSheetAction('whatsapp')">💬 ارسال با واتساپ</button>
+<button class="btn" onclick="shareSheetAction('text')">✉️ ارسال متن معرفی</button>
+<button class="btn" onclick="shareSheetAction('copy')">📋 کپی متن معرفی</button>
+<button class="btn" onclick="closeShareSheet();gotoTab('shareapp')">📖 راهنمای کامل و QR معرفی</button>
+<p class="small" id="shareSheetStatus"></p>
+<button class="btn" onclick="closeShareSheet()">بستن ✕</button></div></div>
+<header><div><h1><svg class="appLogo" width="44" height="44" viewBox="0 0 108 108" role="img" aria-label="لوگوی کریپتوپالس" style="vertical-align:middle;border-radius:11px;box-shadow:0 6px 18px rgba(0,0,0,.35)"><defs><linearGradient id="lgh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#071030"/><stop offset=".45" stop-color="#4c1d95"/><stop offset=".8" stop-color="#0891b2"/><stop offset="1" stop-color="#059669"/></linearGradient><radialGradient id="cgh" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fde68a"/><stop offset=".55" stop-color="#fbbf24"/><stop offset="1" stop-color="#d97706"/></radialGradient></defs><rect width="108" height="108" rx="24" fill="url(#lgh)"/><circle cx="54" cy="54" r="30" fill="#92400e"/><circle cx="54" cy="52" r="30" fill="url(#cgh)"/><circle cx="54" cy="52" r="23" fill="none" stroke="#fef3c7" stroke-width="2.5"/><polyline points="34,60 45,60 50,48 56,70 61,56 70,46" fill="none" stroke="#047857" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><polyline points="34,60 45,60 50,48 56,70 61,56 70,46" fill="none" stroke="#34ffc4" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><polygon points="80,38 71,39 78,47" fill="#34ffc4"/><path d="M82 22 l1.6 5 5 1.6 -5 1.6 -1.6 5 -1.6 -5 -5 -1.6 5 -1.6z" fill="#fff"/></svg> کریپتوپالس</h1><div class="sub">نبض زنده بازار ارز دیجیتال</div><div class="sub" id="updated">در حال دریافت داده زنده…</div></div><div class="hdrBtns"><button type="button" id="refreshBtn" data-hdr="refresh" aria-label="بروزرسانی"><span class="spinIc">↻</span> بروزرسانی</button><button type="button" id="shareAppBtn" data-hdr="share" onclick="headerShareTap(event)" aria-label="اشتراک‌گذاری برنامه" title="اشتراک‌گذاری برنامه"><span class="gear">📤</span>اشتراک</button><button type="button" id="settingsBtn" data-hdr="settings" onclick="gotoSettings()" aria-label="تنظیمات" title="تنظیمات"><span class="gear">⚙️</span>تنظیمات</button></div></header>
+<script src="js/header-share.js"></script>
+<div id="offlineBanner"></div>
+<div id="liveBar"><span id="liveDot"></span><span id="liveStatus">⚡ قیمت لحظه‌ای: در حال اتصال…</span></div>
+<div class="stats">
+ <div class="stat"><span>ترس و طمع بازار</span><b id="fear">—</b></div>
+ <div class="stat"><span>دامیننس بیت‌کوین</span><b id="btcDom">—</b></div>
+ <div class="stat"><span>ارزش کل بازار (TOTAL تقریبی)</span><b id="totalMcap">—</b></div>
+ <div class="stat"><span>قیمت تتر (تومان)</span><b id="usdtToman">—</b></div>
+ <div class="stat" onclick="gotoTab('charts')"><span>💵 دامیننس تتر (USDT.D)</span><b id="usdtDom">—</b></div>
+</div>
+<div class="searchWrap">
+ <div class="searchBox"><span class="ic">🔍</span><input id="search" type="search" placeholder="Search… bitcoin, BTC, bitcon, 0x…" autocomplete="off"><button id="clearSearch">✕</button></div>
+ <div id="searchSuggest"></div>
+ <div class="searchHint">جست‌وجوی فوری همه ارزها با نام انگلیسی یا نماد، با حروف کوچک یا بزرگ (bitcoin = BITCOIN = BTC)؛ چند حرف بنویس تا ارزهای نزدیک و مشابه پیشنهاد شوند و با یک لمس اسم کامل شود. یا یا آدرس کامل کانترکت را بچسبان تا خودکار جست‌وجو شود تا ارز، شبکه، قیمت و جاهای خریدش (CEX و DEX با لینک امن ضد فیشینگ) بیاید.</div><div class="copyRow"><button class="miniBtn" onclick="pasteSearch()">📋 چسباندن کانترکت</button><button class="miniBtn" id="contractSearchBtn" onclick="searchContract()">🔎 جست‌وجوی کانترکت</button><button class="miniBtn" onclick="exampleContract()">🧪 تست با کانترکت تتر (USDT)</button></div><div id="recentSearches" class="copyRow"></div>
+</div>
+<div id="contractResults"></div>
+<div class="railTitle"><span>🪙 نوار آیکون ارزها</span><small id="railCount"></small></div>
+<div id="iconRail"><div class="loading">در حال بارگذاری آیکون‌ها…</div></div>
+<div id="quickStripWrap"><div class="railTitle"><span>⭐ دسترسی سریع من</span><small>سنجاق‌شده و اخیرها · از «همه بخش‌ها» تنظیم کن</small></div><div id="quickStrip"></div></div>
+<main>
+<section id="tab-market" class="tab on">
+<div class="card"><h3>🥇 طلا و نقره (جهانی و تومان)</h3><div id="metalsBox"><div class="loading">در حال دریافت قیمت جهانی طلا و نقره…</div></div>
+<button class="btn" onclick="loadMetals(true,this)">🔄 بروزرسانی طلا و نقره</button></div>
+<div class="card" id="exCard"><h3>🏦🔀 صرافی‌ها — کجا خرید و فروش کنم؟</h3>
+<p class="small">روی هر آیکون بزن تا نوارش باز شود؛ داخل نوار می‌توانی اسم صرافی را به فارسی یا انگلیسی جست‌وجو کنی و با زدن روی هر صرافی، لینک رسمی و امن آن را ببینی.</p>
+<div class="exBtns">
+<button class="exBtn cex" id="exBtnCex" onclick="toggleExPanel('cex')"><span class="exIc">🏦</span>صرافی متمرکز<span class="exEn">CEX</span><span class="exArrow">▾</span></button>
+<button class="exBtn dex" id="exBtnDex" onclick="toggleExPanel('dex')"><span class="exIc">🔀</span>صرافی غیرمتمرکز<span class="exEn">DEX</span><span class="exArrow">▾</span></button>
+</div>
+<div class="exPanel" id="exPanelCex">
+<input class="exSearch" type="search" placeholder="🔍 جستجوی صرافی متمرکز… Binance، والکس، نوبیتکس" autocomplete="off" oninput="renderExList('cex',this.value)">
+<div id="exListCex"></div><div id="exDetailCex"></div>
+</div>
+<div class="exPanel" id="exPanelDex">
+<input class="exSearch" type="search" placeholder="🔍 جستجوی صرافی غیرمتمرکز… Uniswap، پنکیک، سولانا" autocomplete="off" oninput="renderExList('dex',this.value)">
+<div id="exListDex"></div><div id="exDetailDex"></div>
+</div>
+<p class="small">🛡️ ضد فیشینگ: فقط لینک دامنه رسمی هر صرافی نشان داده می‌شود و دامنه مقصد کنار دکمه نوشته شده است. برای دیدن جفت، قیمت و حجم یک ارز در هر صرافی، روی خود ارز بزن تا بخش «از کجا بخرم؟» با همین دو گزینه CEX و DEX باز شود.</p></div>
+<div class="card"><h3>بازار اسپات</h3>
+<div class="seg" id="favSeg"><button data-favf="all" class="on" onclick="setFavFilter('all')">🌐 همه ارزها</button><button data-favf="fav" onclick="setFavFilter('fav')">⭐ فقط علاقه‌مندی‌ها</button></div>
+<p class="small">با زدن ستاره ⭐ کنار هر ارز، آن را نشانه‌دار کن تا در تب «⭐ علاقه‌مندی‌ها» همیشه جلو چشمت باشد.</p><div id="coinList"></div></div></section>
+<section id="tab-signals" class="tab">
+ <div class="card"><h3>🚦 سیگنال خرید و فروش اسپات</h3><p class="small">امتیاز از مومنتوم ۱ ساعته/۲۴ ساعته/۷ روزه و نسبت حجم به ارزش بازار ساخته می‌شود. سیگنال فیوچرز در تب جدا «🎯 فیوچرز» است. سیگنال قطعی نیست؛ حد ضرر و مدیریت سرمایه لازم است.</p><div id="signalList"></div></div>
+ <div class="card"><h3>🪜 DCA هوشمند اسپات</h3><p class="small">خرید پله‌ای برنامه‌ریزی‌شده؛ وقتی نوبت خرید رسید، با نمودار، داده آنچین بیت‌کوین، ترس و طمع و سیگنال اجماعی بررسی می‌شود و آلارم «الان وقت DCA هست» می‌گیری.</p><button class="btn" onclick="gotoTab('dca')">🪜 باز کردن DCA هوشمند</button><div id="dcaSpotSummary"></div></div>
+ <div class="card"><h3>⚡ هشدار زودهنگام پامپ / ریزش</h3><p class="small">حجم غیرعادی + حرکت سریع قیمت. پیش‌بینی قطعی نیست، فقط هشدار بررسی است.</p><div id="spikeList"></div></div>
+</section>
+<section id="tab-futures" class="tab">
+ <div class="card"><h3>🎯 سیگنال خرید و فروش فیوچرز</h3>
+ <p class="small">جدا از اسپات: 🟢 <b>لانگ</b> یعنی خرید فیوچرز و 🔴 <b>شورت</b> یعنی فروش فیوچرز. امتیاز از مومنتوم ۲۴ ساعته فیوچرز، حجم و نرخ فاندینگ ساخته می‌شود. ورود/حد ضرر/هدف، نمونه تقریبی بر اساس درصد ثابت است، نه توصیه قطعی.</p>
+ <p class="small">⚠️ هشدار اهرم: اهرم بالا یعنی لیکویید شدن سریع؛ با اهرم کم (حداکثر ۳ تا ۵ برابر) و حجم کم شروع کن و همیشه حد ضرر بگذار. فیوچرز می‌تواند کل سرمایه معامله را از بین ببرد.</p>
+ <div class="small" id="futSource"></div></div>
+ <div class="card"><h3>🟢 سیگنال لانگ (خرید فیوچرز)</h3><div id="futLong"><div class="loading">در حال دریافت داده فیوچرز…</div></div></div>
+ <div class="card"><h3>🔴 سیگنال شورت (فروش فیوچرز)</h3><div id="futShort"><div class="loading">در حال دریافت داده فیوچرز…</div></div></div>
+<div class="card" id="futPaperBox"><h3>🧪 خرید و فروش تستی فیوچرز (برای یادگیری)</h3>
+<p class="small">این بخش <b>تستی و آموزشی</b> است؛ پول واقعی نیست و سفارش واقعی ثبت نمی‌شود. با ۱۰٬۰۰۰ تتر مجازی لانگ (خرید) و شورت (فروش) باز می‌کنی تا فیوچرز را بدون ریسک یاد بگیری.</p>
+<p class="small">📚 <b>اهرم</b> یعنی چند برابر مارجینت معامله می‌کنی؛ سود و ضرر هر دو چند برابر می‌شوند. <b>مارجین</b> پولی است که برای باز کردن موقعیت قفل می‌شود. <b>لیکویید</b> یعنی اگر قیمت به سطح لیکویید برسد، کل مارجین موقعیت از بین می‌رود. <b>فاندینگ</b> هزینه‌ای است که هر ۸ ساعت بین لانگ‌ها و شورت‌ها رد و بدل می‌شود. <b>حد ضرر</b> قیمتی است که اگر بازار برعکس رفت، موقعیت خودکار بسته می‌شود تا ضرر بیشتر نشود.</p>
+<div id="futPaperSummary"></div>
+<label>ارز</label><select id="fpCoin"></select>
+<div class="grid2"><div><label>مارجین (تتر مجازی)</label><input id="fpMargin" type="number" inputmode="decimal" value="200"></div>
+<div><label>اهرم</label><select id="fpLev">
+ <option value="1">۱× (بدون اهرم)</option><option value="2">۲×</option><option value="3" selected>۳× (پیشنهادی برای شروع)</option>
+ <option value="5">۵×</option><option value="10">۱۰× ⚠️ پرریسک</option><option value="20">۲۰× 🚨 خیلی پرریسک</option>
+</select></div></div>
+<div class="grid2"><div><label>حالت مارجین</label><select id="fpMode">
+ <option value="isolated">ایزوله (فقط مارجین همین موقعیت در خطر است)</option>
+ <option value="cross">کراس (کل موجودی پشتوانه است)</option></select></div>
+<div><label>حد ضرر (قیمت، اختیاری)</label><input id="fpStop" type="number" inputmode="decimal" placeholder="مثلاً 85000"></div></div>
+<label>حد سود (قیمت، اختیاری)</label><input id="fpTarget" type="number" inputmode="decimal" placeholder="مثلاً 98000">
+<div class="grid2">
+ <button class="btn" onclick="futTradeUI('long')">🟢 لانگ تستی (خرید)</button>
+ <button class="btn btnDanger" onclick="futTradeUI('short')">🔴 شورت تستی (فروش)</button>
+</div>
+<p class="small">⚠️ در فیوچرز واقعی با اهرم بالا، حرکت کوچک برعکس قیمت یعنی لیکویید و از دست رفتن کل مارجین. این‌جا اول با اهرم کم تمرین کن و همیشه حد ضرر بگذار. قیمت لیکویید و فاندینگ در این شبیه‌سازی تقریبی‌اند.</p>
+<div id="futPaperPositions"></div>
+<div id="futPaperHistory"></div>
+<button class="btn btnDanger" onclick="resetFutPaper()">♻️ ریست حساب فیوچرز تستی (برگشت به ۱۰٬۰۰۰ تتر)</button></div>
+<div class="card"><h3>📊 فیوچرز پیشرفته: Open Interest و لانگ/شورت</h3>
+<p class="small">حجم قراردادهای باز (Open Interest)، نسبت حساب‌های لانگ به شورت و تاریخچه فاندینگ از داده عمومی OKX؛ اگر پاسخ نداد، Binance/Bybit امتحان می‌شود. سطح لیکویید تقریبی است (بدون کارمزد و حاشیه نگهداری) و قطعی نیست.</p>
+<button class="btn" onclick="loadFutAdv()">دریافت داده پیشرفته فیوچرز</button>
+<div id="futAdv" style="margin-top:8px"></div></div>
+</section>
+<section id="tab-whales" class="tab">
+ <div class="card"><h3>🐋 معاملات بزرگ اخیر (CEX: Binance)</h3><p class="small">بزرگ‌ترین معاملات تکی اخیر ارزهای اصلی از داده عمومی Binance. تعداد نهنگ‌ها و ورود/خروج خالص صرافی‌ها داده آن‌چین پولی است و رایگان و لحظه‌ای در دسترس نیست؛ عدد ساختگی نشان داده نمی‌شود.</p><button class="btn" onclick="loadWhales()">دریافت معاملات نهنگی</button><div id="whaleList" style="margin-top:10px"></div></div>
+</section>
+<section id="tab-pools" class="tab">
+ <div class="card"><h3>💧 استخرهای نقدینگی DEX</h3><p class="small">منبع: DexScreener (داده عمومی). جست‌وجو با نام/نماد، یا دکمه زیر برای جفت‌های پرحجم. نقدینگی کم = ریسک اسلیپیج و راگ‌پول بالا.</p>
+ <input id="poolQuery" placeholder="مثلاً SOL یا PEPE" style="direction:ltr;text-align:left">
+ <button class="btn" onclick="loadPools(document.getElementById('poolQuery').value||'SOL')">جست‌وجوی استخرها</button>
+ <button class="btn" onclick="loadPools('WETH')">استخرهای پرحجم اتریوم</button>
+ <div id="poolList" style="margin-top:8px"></div></div>
+</section>
+<section id="tab-arb" class="tab">
+ <div class="card"><h3>🔀 فرصت‌های آربیتراژ</h3><p class="small">مقایسه قیمت یک جفت‌ارز بین Binance ،Bybit ،OKX ،KuCoin و Gate (داده عمومی لحظه‌ای). اختلاف قیمت قبل از کارمزد معامله، کارمزد برداشت، اسلیپیج و زمان انتقال است؛ سود قطعی نیست و ممکن است تا انتقال، اختلاف از بین برود.</p>
+ <button class="btn" onclick="loadArb()">بررسی آربیتراژ بین صرافی‌ها</button>
+ <div class="small" id="arbTime"></div><div id="arbList" style="margin-top:8px"></div></div>
+</section>
+<section id="tab-charts" class="tab">
+ <div class="card"><h3>🌐 TOTAL / TOTAL2 / TOTAL3 / TOTAL4</h3><p class="small">محاسبه تقریبی از CoinGecko: TOTAL=کل بازار، TOTAL2=بدون BTC، TOTAL3=بدون BTC و ETH، TOTAL4=بدون ۱۰ ارز اول. معادل دقیق شاخص‌های TradingView نیست.</p><canvas id="totalChart" width="680" height="440"></canvas><div id="totalRows"></div></div>
+ <div class="card"><h3>💵 دامیننس تتر (USDT.D) و استیبل‌کوین‌ها</h3><canvas id="usdtDomChart" width="680" height="440"></canvas><div id="usdtDomInfo" class="small">در حال محاسبه…</div>
+<p class="small">دامیننس تتر بالا/در حال افزایش یعنی پول به سمت امنیت رفته و فشار فروش و ریسک دامپ بالاتر است؛ دامیننس تتر پایین/در حال کاهش یعنی پول وارد ارزهای پرریسک می‌شود و پتانسیل پامپ بالاتر است. این عامل داخل هشدار پامپ/دامپ هم حساب می‌شود.</p></div>
+<div class="card"><h3>🥇 نمودار طلای جهانی</h3><canvas id="metalsChart" width="680" height="440"></canvas><p class="small">از لحظه‌های ثبت‌شده در همین گوشی ساخته می‌شود. قیمت کامل طلا و نقره به دلار و تومان در بالای تب «بازار» است.</p></div>
+<div class="card"><h3>👑 دامیننس بیت‌کوین</h3><canvas id="domChart" width="680" height="440"></canvas><p class="small">نمودار از لحظه‌های ثبت‌شده در همین گوشی ساخته می‌شود و با هر بروزرسانی کامل‌تر می‌شود.</p></div>
+</section>
+<section id="tab-alerts" class="tab">
+ <div class="card"><h3>🔔 آلارم خرید و فروش</h3>
+ <label>نماد ارز (انگلیسی)</label><input id="alSymbol" placeholder="BTC" style="direction:ltr;text-align:left">
+ <label>نوع آلارم</label><select id="alType"><option value="above">قیمت بالاتر از (دلار)</option><option value="below">قیمت پایین‌تر از (دلار)</option><option value="buy">سیگنال خرید قوی</option><option value="sell">سیگنال فروش قوی</option><option value="spike">حجم/حرکت غیرعادی (پامپ یا ریزش)</option></select>
+ <label>مقدار (برای قیمت)</label><input id="alValue" type="number" inputmode="decimal" placeholder="100000">
+ <label>واحد قیمت</label><select id="alCur"><option value="usd">💵 دلار</option><option value="toman">🇮🇷 تومان</option></select>
+ <div class="chkRow"><span>🔁 تکرار شونده (هر بار عبور از قیمت آلارم بزن)</span><input type="checkbox" id="alRepeat"></div>
+ <button class="btn" onclick="addAlert()">ثبت آلارم</button>
+ <p class="small">آلارم‌ها روی همین گوشی ذخیره می‌شوند و هنگام باز بودن اپ با صدا، لرزش و اعلان بررسی می‌شوند.</p>
+ <div id="alertList"></div></div>
+ <div class="card"><h3>🚨 آلارم خودکار خرید و فروش</h3>
+ <p class="small" id="autoAlarmSummary"></p>
+ <button class="btn" onclick="testAlarm()">🔔 تست آلارم (صدا + لرزش + اعلان)</button>
+ <button class="btn" onclick="gotoSettings()">⚙️ تنظیمات آلارم خودکار</button>
+ <p class="small">وقتی ارز از آستانه سیگنال خرید قوی یا فروش قوی عبور کند (اسپات) یا سیگنال لانگ/شورت فیوچرز قوی شود، خودکار آلارم می‌گیری: بنر روی صفحه، صدا، لرزش و اعلان اندروید. سیگنال قطعی نیست.</p></div>
+ <div class="card"><h3>⚡ سازنده آلارم هوشمند (اگر ـ آنگاه)</h3>
+ <p class="small">چند شرط را ترکیب کن؛ مثلاً «اگر قیمت BTC بالاتر از ۱۰۰ هزار شد <b>و</b> RSI زیر ۳۰ بود، آلارم بزن». شرط‌ها با «و» (همه) یا «یا» (هر کدام) ترکیب می‌شوند و آلارم فقط هنگام برقرار شدن شرط‌ها یک بار می‌زند.</p>
+ <label>نماد ارز (انگلیسی) یا FAV برای علاقه‌مندی‌ها</label><input id="sa2Sym" placeholder="BTC" style="direction:ltr;text-align:left">
+ <label>ترکیب شرط‌ها</label><select id="sa2Logic"><option value="AND">و — همه شرط‌ها با هم</option><option value="OR">یا — هر کدام از شرط‌ها</option></select>
+ <div id="sa2Conds"></div>
+ <button class="btn" onclick="addSmartCondRow()">➕ افزودن شرط</button>
+ <button class="btn" onclick="saveSmartAlert()">⚡ ثبت آلارم هوشمند</button>
+ <div id="smartAlertList" style="margin-top:8px"></div></div>
+ <div class="card"><h3>🕘 تاریخچه آلارم‌ها</h3><div id="alarmHistory"></div>
+ <button class="btn btnDanger" onclick="clearAlarmHistory()">پاک کردن تاریخچه</button></div>
+</section>
+<section id="tab-settings" class="tab">
+<div class="setTopBar"><button class="setBackBtn" onclick="settingsBack()">⬅️ برگشت</button><h2>⚙️ تنظیمات · نسخه ۹٫۴</h2></div>
+<div class="card" id="setHomeCard"><h3>⚙️ تنظیمات</h3>
+ <input id="settingsSearch" placeholder="🔍 جست‌وجو در تنظیمات… مثلاً امنیت، فونت، آلارم" oninput="filterSettings(this.value)">
+ <div class="setNav" id="setNav">
+  <button data-setcat="setSecProfile" onclick="showSetCat('setSecProfile')"><span class="si">👤</span>پروفایل</button>
+  <button data-setcat="setSecSecurity" onclick="showSetCat('setSecSecurity')"><span class="si">🔐</span>امنیت</button>
+  <button data-setcat="setSecNotify" onclick="showSetCat('setSecNotify')"><span class="si">🔔</span>اعلان و آلارم</button>
+  <button data-setcat="setSecLook" onclick="showSetCat('setSecLook')"><span class="si">🎨</span>ظاهر</button>
+  <button data-setcat="setSecAssistant" onclick="showSetCat('setSecAssistant')"><span class="si">🎙️</span>دستیار صوتی</button>
+  <button data-setcat="setSecData" onclick="showSetCat('setSecData')"><span class="si">📶</span>داده‌ها</button>
+  <button data-setcat="setSecUpdate" onclick="showSetCat('setSecUpdate')"><span class="si">🔄</span>بروزرسانی</button>
+  <button data-setcat="setSecShare" onclick="showSetCat('setSecShare')"><span class="si">📤</span>اشتراک‌گذاری برنامه</button>
+  <button data-setcat="setSecAbout" onclick="showSetCat('setSecAbout')"><span class="si">ℹ️</span>درباره برنامه</button>
+ </div>
+ <button class="btn" onclick="gotoAutoLock()" style="font-size:16px;padding:14px">⏱️ مدت زمان قفل صفحه <span id="autoLockQuickVal"></span></button>
+ <p class="small">روی آیکون هر دسته بزن تا فقط تنظیمات همان دسته دیده شود؛ یا با جست‌وجو در تنظیمات پیداش کن.</p>
+</div>
+<h3 class="setSecTitle" id="setSecProfile">👤 پروفایل</h3>
+<div class="card" id="profileCard"><h3>👤 پروفایل من</h3>
+ <div style="display:flex;gap:13px;align-items:center">
+  <div class="avatarBig" id="profileAvatar">😎</div>
+  <div style="flex:1;min-width:0"><b id="profileNameShow" style="font-size:18px">سعید</b>
+  <p class="small" id="profileSub" style="margin:3px 0">حساب محلی روی همین گوشی · بدون ثبت‌نام و بدون اتصال به صرافی</p></div>
+ </div>
+ <label>نام نمایشی</label><input id="profileName" placeholder="سعید" maxlength="40">
+ <label>آواتار</label>
+ <div class="avaPick" id="avatarPick">
+  <button data-ava="😎" onclick="setProfileAvatar('😎')">😎</button><button data-ava="🚀" onclick="setProfileAvatar('🚀')">🚀</button><button data-ava="₿" onclick="setProfileAvatar('₿')">₿</button><button data-ava="🦁" onclick="setProfileAvatar('🦁')">🦁</button><button data-ava="🐺" onclick="setProfileAvatar('🐺')">🐺</button><button data-ava="🔥" onclick="setProfileAvatar('🔥')">🔥</button><button data-ava="💎" onclick="setProfileAvatar('💎')">💎</button><button data-ava="🧠" onclick="setProfileAvatar('🧠')">🧠</button>
+ </div>
+ <label>رنگ آواتار <input type="color" id="profileColor" value="#4f8cff" style="width:58px;height:44px;padding:2px" onchange="setProfileColor(this.value)"></label>
+ <label>📷 یا عکس پروفایل از گوشی (فقط روی همین گوشی ذخیره می‌شود)</label>
+ <input type="file" id="profilePhotoIn" accept="image/*" onchange="setProfilePhoto(this)">
+ <button class="btn" onclick="clearProfilePhoto()">🗑️ حذف عکس پروفایل</button>
+ <h4>💱 ارز پایه نمایش</h4>
+ <div class="seg" id="baseCurSeg">
+  <button data-basecur="usd" onclick="setBaseCurrency('usd')">💵 دلار (USD)</button>
+  <button data-basecur="toman" onclick="setBaseCurrency('toman')">🇮🇷 تومان</button>
+ </div>
+ <label>🌐 زبان برنامه</label>
+ <select id="profileLang" onchange="saveProfile()"><option value="fa">فارسی (راست‌چین)</option></select>
+ <button class="btn" onclick="saveProfile()">💾 ذخیره پروفایل</button>
+ <h4>📊 خلاصه حساب من</h4><div id="profileSummary"></div>
+ <p class="small">ریسک‌پذیری تو در کارت «🎯 ریسک‌پذیری و اندازه موقعیت» پایین همین بخش تنظیم می‌شود و روی اندازه موقعیت و اهرم پیشنهادی اثر می‌گذارد.</p>
+</div>
+<h3 class="setSecTitle" id="setSecSecurity">🔐 امنیت</h3>
+<div class="card" id="autoLockCard" style="border:2px solid var(--accent)"><h3>⏱️ مدت زمان قفل صفحه</h3>
+ <p class="small">صفحه برنامه چه مدت بعد از کار نکردن با برنامه، یا بعد از خروج و برگشت، خودکار قفل شود؟ یکی را انتخاب کن:</p>
+ <div class="seg" id="autoLockChips" style="flex-wrap:wrap">
+  <button data-autolock="0" onclick="setAutoLock(0)">⚡ فوری</button>
+  <button data-autolock="30" onclick="setAutoLock(30)">۳۰ ثانیه</button>
+  <button data-autolock="60" onclick="setAutoLock(60)">۱ دقیقه</button>
+  <button data-autolock="300" onclick="setAutoLock(300)">۵ دقیقه</button>
+  <button data-autolock="900" onclick="setAutoLock(900)">۱۵ دقیقه</button>
+  <button data-autolock="1800" onclick="setAutoLock(1800)">۳۰ دقیقه</button>
+  <button data-autolock="-1" onclick="setAutoLock(-1)">هرگز ⚠️</button>
+ </div>
+ <label>⏱️ مدت زمان قفل صفحه نمایش</label>
+ <select id="autoLockSel" onchange="setAutoLock(this.value)">
+  <option value="0">فوری (هنگام خروج و برگشت به برنامه)</option><option value="30">۳۰ ثانیه</option><option value="60">۱ دقیقه</option><option value="300">۵ دقیقه</option>
+  <option value="900">۱۵ دقیقه</option><option value="1800">۳۰ دقیقه</option><option value="-1">هرگز ⚠️</option>
+ </select>
+ <p id="autoLockStatus" style="font-weight:800"></p>
+ <p class="small">زمان انتخابی هم بعد از خروج از برنامه و هم هنگام بی‌استفاده ماندن داخل برنامه اعمال می‌شود؛ هر لمس یا تایپ، شمارش را از اول شروع می‌کند. گزینه «هرگز» امن نیست: اگر گوشی دست کسی بیفتد، برنامه باز می‌ماند؛ فقط قفل دستی و قفل هنگام باز شدن تازه برنامه کار می‌کند. این تنظیم همیشه همین‌جا دیده می‌شود؛ برای فعال شدن قفل، در کارت «قفل صفحه (رمز PIN)» پایین همین بخش رمز بگذار؛ اثر انگشت/چهره هم اگر فعال باشد هنگام قفل خودکار خواسته می‌شود.</p>
+ <button class="btn" onclick="lockNow(true)">🔒 همین حالا قفل کن (تست)</button>
+</div>
+<div class="card" id="securityCard"><h3>🛡️ امنیت و حریم خصوصی</h3>
+ <div id="securitySummary"></div>
+ <div class="chkRow"><span>🙈 پنهان کردن موجودی‌ها (تار شدن مبالغ)</span><input type="checkbox" id="hideBalToggle" onchange="setHideBalances(this.checked)"></div>
+ <div class="chkRow"><span>🚫 جلوگیری از اسکرین‌شات و ضبط صفحه</span><input type="checkbox" id="secureScreenToggle" onchange="setSecureScreen(this.checked)"></div>
+ <p class="small">با روشن بودن جلوگیری از اسکرین‌شات، اندروید از برنامه عکس و فیلم نمی‌گیرد و در فهرست برنامه‌های اخیر هم صفحه تار/خالی دیده می‌شود.</p>
+ <button class="btn" onclick="gotoTab('linkcheck')">🛡️ بررسی لینک مشکوک و فیشینگ</button>
+ <button class="btn" onclick="gotoTab('checklist')">✅ چک‌لیست امنیت قبل از خرید</button>
+ <button class="btn" onclick="gotoTab('safety')">🔍 بررسی امنیت توکن و کانترکت</button>
+ <p class="small">🔑 <b>قانون طلایی:</b> این برنامه هرگز سید (Seed)، کلید خصوصی یا رمز صرافی نمی‌خواهد. هر سایت یا شخصی که این‌ها را خواست کلاهبردار است؛ نده و صفحه را ببند.</p>
+ <h4>🗑️ پاک کردن همه داده‌های برنامه</h4>
+ <p class="small">علاقه‌مندی‌ها، پورتفوی، آلارم‌ها، ژورنال، پروفایل و تنظیمات روی این گوشی پاک می‌شود و برگشتی ندارد. اول از بخش پشتیبان‌گیری پایین، پشتیبان بگیر.</p>
+ <button class="btn btnDanger" id="clearDataBtn" onclick="clearAllData(this)">🗑️ پاک کردن همه داده‌ها</button>
+</div>
+<h3 class="setSecTitle" id="setSecNotify">🔔 اعلان و آلارم</h3>
+<div class="card"><h3>📰 خلاصه روزانه</h3>
+ <p class="small">خلاصه روزانه بازار به فارسی با اعلان صبحگاهی؛ ساعت ارسال را در بخش خودش تنظیم کن.</p>
+ <button class="btn" onclick="gotoTab('daily')">📰 خلاصه روزانه و اعلان صبحگاهی</button>
+ <button class="btn" onclick="gotoTab('alerts')">⏰ آلارم‌های من و تاریخچه</button>
+</div>
+<div class="card" id="bgCard"><h3>🌙 فعالیت در پس‌زمینه</h3>
+ <div class="chkRow"><span>🌙 روشن بودن فعالیت در پس‌زمینه</span><input type="checkbox" id="bgToggle" onchange="setBgMode(this.checked)"></div>
+ <p class="small">با روشن بودن، برنامه حتی وقتی بسته است (از برنامه‌های اخیر هم ببندی) هر چند دقیقه قیمت و آلارم‌ها را بررسی می‌کند و اگر سیگنال خرید/فروش قوی، پامپ/دامپ، آلارم قیمت، حد ضرر/حد سود یا نوبت DCA شد، با اعلان، صدا، لرزش و صدای فارسی (طبق تنظیمات آلارم و ساعات سکوت) خبرت می‌کند. بالای صفحه گوشی یک اعلان ثابت کم‌اولویت «کریپتوپالس در پس‌زمینه فعال است» می‌ماند که نشانه فعال بودن سرویس اندروید است و از همان‌جا هم می‌توانی خاموشش کنی. بعد از روشن شدن دوباره گوشی هم خودش شروع می‌شود.</p>
+ <div class="chkRow"><span>🔋 حالت کم‌مصرف پس‌زمینه (پیشنهادی)</span><input type="checkbox" id="bgEco" checked onchange="setBgEco(this.checked)"></div>
+ <p class="small">در حالت کم‌مصرف، فاصله بررسی خودکار با وضعیت گوشی تنظیم می‌شود: وقتی باتری کم است، حالت ذخیره باتری روشن است یا صفحه خاموش است، بررسی کمتر می‌شود؛ هنگام شارژ به فاصله انتخابی برمی‌گردد و اگر اینترنت قطع باشد، تلاش بعدی دیرتر انجام می‌شود تا باتری و اینترنت هدر نرود. اگر هیچ آلارم، علاقه‌مندی، پورتفوی یا DCA فعالی نباشد، اصلاً درخواستی فرستاده نمی‌شود.</p>
+ <label>⏱️ فاصله بررسی در پس‌زمینه</label>
+ <select id="bgInterval" onchange="setBgInterval(this.value)">
+  <option value="1">هر ۱ دقیقه (سریع‌ترین تلگرام، باتری خیلی بیشتر ⚠️)</option>
+  <option value="3">هر ۳ دقیقه (سریع، باتری بیشتر ⚠️)</option>
+  <option value="5">هر ۵ دقیقه (سریع‌تر، باتری بیشتر)</option>
+  <option value="10">هر ۱۰ دقیقه (پیشنهادی)</option>
+  <option value="15">هر ۱۵ دقیقه</option>
+  <option value="30">هر ۳۰ دقیقه (کم‌مصرف)</option>
+ </select>
+ <p class="small" id="bgStatus">در حال بررسی وضعیت پس‌زمینه…</p>
+ <button class="btn" onclick="bgBattery()">🔋 اجازه باتری بدون محدودیت (مهم)</button>
+ <button class="btn" onclick="bgAutostart()">🚀 روشن کردن شروع خودکار (شیائومی/پوکو)</button>
+ <button class="btn" onclick="bgTestAlarm()">🧪 تست آلارم پس‌زمینه (۱ دقیقه بعد، برنامه را ببند)</button>
+ <button class="btn" onclick="bgExactAlarm()">⏰ اجازه آلارم دقیق اندروید (مهم)</button>
+ <button class="btn" onclick="refreshBgUI()">🔄 تازه کردن وضعیت پس‌زمینه</button>
+ <p class="small">⚠️ برای اینکه گوشی برنامه را در پس‌زمینه نکشد: ۱) «باتری بدون محدودیت» را برای کریپتوپالس اجازه بده. ۲) در گوشی‌های شیائومی/پوکو (POCO) «شروع خودکار» (Autostart) کریپتوپالس را روشن کن و برنامه را در فهرست برنامه‌های اخیر قفل کن. اگر برنامه را با «توقف اجباری» (Force Stop) ببندی، اندروید تا باز کردن دستی برنامه هیچ آلارمی نمی‌دهد. مصرف باتری و اینترنت این حالت کم است، ولی صفر نیست.</p>
+</div>
+<h3 class="setSecTitle" id="setSecLook">🎨 ظاهر و شخصی‌سازی</h3>
+<h3 class="setSecTitle" id="setSecData">📶 داده‌ها</h3>
+<div class="card"><h3>📡 وضعیت منابع داده</h3><div id="sourcesStatus"></div>
+ <button class="btn" onclick="gotoTab('sources')">ℹ️ منابع و محدودیت‌ها</button>
+</div>
+<div class="card"><h3>🖥️ سرور کریپتوپالس</h3>
+ <div class="chkRow"><span>اتصال به سرور</span><input type="checkbox" id="cpServerToggle" onchange="setCpServerEnabled(this.checked)"></div>
+ <div id="cpServerStatus" class="small">در حال بررسی سرور…</div>
+ <div id="cpServerCoins" class="small"></div>
+ <div id="cpMissedAlerts" class="small"></div>
+ <div id="cpServerSignals" class="small"></div>
+ <div id="cpServerSummary" class="small"></div>
+ <div id="cpSourceHealth" class="small"></div><div id="cpOverview" class="small"></div><div id="cpFutures" class="small"></div><div id="cpWhales" class="small"></div><div id="cpGoldSilver" class="small"></div><div id="cpNews" class="small"></div><div id="cpAirdrops" class="small"></div><div id="cpOutcomes" class="small"></div><div id="cpDailySummary" class="small"></div>
+ <label>🛰️ تعداد نتایج اسکنر پامپ</label><select id="cpPumpLimitSel" onchange="setCpPumpLimit(this.value)"><option value="5">۵ ارز</option><option value="10">۱۰ ارز</option><option value="20">۲۰ ارز</option><option value="30">۳۰ ارز</option><option value="50">۵۰ ارز</option></select>
+ <button class="btn" onclick="checkCpServer(true)">🔄 بررسی و همگام‌سازی سرور</button>
+ <button class="btn" onclick="ackCpMissed()">✅ خواندم؛ پاک کردن آلارم‌های ازدست‌رفته</button>
+ <p class="small">اگر سرور در دسترس نباشد، آخرین داده ذخیره‌شده با زمانش نمایش داده می‌شود و بقیه برنامه مثل قبل کار می‌کند.</p>
+</div>
+<h3 class="setSecTitle" id="setSecUpdate">🔄 بروزرسانی</h3>
+<h3 class="setSecTitle" id="setSecShare">📤 اشتراک‌گذاری برنامه</h3>
+<div class="card" id="shareSettingsCard"><h3>📤 اشتراک‌گذاری برنامه «کریپتوپالس» با گوشی دیگر</h3>
+ <div class="chkRow"><span>📱 نام برنامه</span><b>کریپتوپالس</b></div>
+ <div class="chkRow"><span>🔢 نسخه</span><b>۹٫۴ (85)</b></div>
+ <div class="chkRow"><span>🛠️ سازنده</span><b>سعید اسعدی</b></div>
+ <p class="small">فایل نصب (APK) همین نسخه نصب‌شده روی گوشی تو برای گوشی دیگر فرستاده می‌شود؛ داده‌های شخصی، تنظیمات، پورتفوی و کلیدها داخل فایل نیست و فقط خود برنامه است. نزدیک‌ترین و سریع‌ترین راه بین دو گوشی، <b>SHAREit</b> یا <b>Quick Share</b> است؛ بلوتوث کندتر است ولی روی همه گوشی‌ها هست.</p>
+ <button class="btn" onclick="shareAppVia('shareit')">📡 ارسال با SHAREit</button>
+ <button class="btn" id="shareitInstallBtn" style="display:none" onclick="installShareit()">⬇️ نصب SHAREit از گوگل‌پلی (رسمی)</button>
+ <button class="btn" onclick="shareAppVia('quickshare')">⚡ ارسال با Quick Share / بلوتوث</button>
+ <button class="btn" onclick="shareAppVia('bluetooth')">🔵 ارسال با بلوتوث</button>
+ <button class="btn" onclick="shareAppApk()">📤 ارسال فایل برنامه (APK) با همه برنامه‌ها</button>
+ <button class="btn" onclick="shareAppVia('telegram')">✈️ ارسال با تلگرام</button>
+ <button class="btn" onclick="shareAppVia('whatsapp')">💬 ارسال با واتساپ</button>
+ <button class="btn" onclick="shareAppText()">✉️ ارسال متن معرفی</button>
+ <button class="btn" onclick="copyAppIntro()">📋 کپی متن معرفی</button>
+ <button class="btn" onclick="testShare()">🧪 تست اشتراک</button>
+ <p class="small" id="shareSetStatus"></p>
+ <h4>🔳 کد QR معرفی برنامه</h4>
+ <p class="small">گوشی دیگر این کد را با دوربین اسکن کند تا معرفی و مشخصات برنامه را ببیند. خود فایل برنامه با دکمه‌های بالا (SHAREit / Quick Share / بلوتوث / تلگرام) منتقل می‌شود، نه با QR.</p>
+ <div style="text-align:center"><svg class="appLogo" width="56" height="56" viewBox="0 0 108 108" role="img" aria-label="لوگوی کریپتوپالس" style="vertical-align:middle;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.35)"><defs><linearGradient id="lgr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#071030"/><stop offset=".45" stop-color="#4c1d95"/><stop offset=".8" stop-color="#0891b2"/><stop offset="1" stop-color="#059669"/></linearGradient><radialGradient id="cgr" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fde68a"/><stop offset=".55" stop-color="#fbbf24"/><stop offset="1" stop-color="#d97706"/></radialGradient></defs><rect width="108" height="108" rx="24" fill="url(#lgr)"/><circle cx="54" cy="54" r="30" fill="#92400e"/><circle cx="54" cy="52" r="30" fill="url(#cgr)"/><circle cx="54" cy="52" r="23" fill="none" stroke="#fef3c7" stroke-width="2.5"/><polyline points="34,60 45,60 50,48 56,70 61,56 70,46" fill="none" stroke="#047857" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><polyline points="34,60 45,60 50,48 56,70 61,56 70,46" fill="none" stroke="#34ffc4" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><polygon points="80,38 71,39 78,47" fill="#34ffc4"/><path d="M82 22 l1.6 5 5 1.6 -5 1.6 -1.6 5 -1.6 -5 -5 -1.6 5 -1.6z" fill="#fff"/></svg></div><div id="shareQrBox" style="text-align:center;margin:8px 0"><p class="small">در حال ساخت کد QR…</p></div>
+ <button class="btn" onclick="renderShareQr(true)">🔄 ساخت دوباره کد QR</button>
+ <h4>📲 راهنمای قدم‌به‌قدم برای گیرنده</h4>
+ <p class="small">۱) فایل <b>cryptopulse-share.apk</b> را فقط از شخص معتمد و آشنا بگیر؛ از لینک و کانال ناشناس نگیر.<br>
+ ۲) روی فایل بزن. اگر اندروید گفت «نصب از منبع ناشناس»، اجازه را <b>فقط برای همان برنامه‌ای</b> بده که فایل را با آن باز کرده‌ای (مثلاً SHAREit یا فایل‌ها) و بعد از نصب می‌توانی اجازه را برگردانی.<br>
+ ۳) «نصب» را بزن؛ اگر نسخه قبلی کریپتوپالس روی گوشی هست، همین فایل رویش آپدیت می‌شود و داده‌ها می‌مانند، برنامه قبلی را حذف نکن.<br>
+ ۴) برنامه را باز کن؛ معرفی برنامه و آموزش آیکون‌ها در اولین اجرا نشان داده می‌شود. سازنده: <b>سعید اسعدی</b>، نسخه ۷٫۹.<br>
+ ⚠️ سیگنال‌های برنامه سود را تضمین نمی‌کنند؛ با حد ضرر و مدیریت سرمایه معامله کن و هرگز Seed یا کلید خصوصی‌ات را به هیچ‌کس نده.</p>
+</div>
+<h3 class="setSecTitle" id="setSecAbout">ℹ️ درباره برنامه</h3>
+<div class="card"><h3>🎓 راهنما و آموزش</h3>
+ <button class="btn" onclick="gotoTab('learn')">🎓 آموزش و واژه‌نامه</button>
+ <button class="btn" onclick="gotoTab('assistant')">🎙️ دستیار صوتی فارسی</button>
+ <button class="btn" onclick="gotoTab('sources')">ℹ️ منابع و محدودیت‌ها</button>
+</div>
+
+ <div class="card"><h3>⚙️ تنظیمات</h3>
+  <h4>🌗 حالت روز و شب</h4>
+  <div class="seg" id="themeSeg">
+   <button data-theme-mode="light" onclick="setThemeMode('light')">☀️ روز</button>
+   <button data-theme-mode="dark" onclick="setThemeMode('dark')">🌙 شب</button>
+   <button data-theme-mode="auto" onclick="setThemeMode('auto')">📱 خودکار سیستم</button>
+  </div>
+  <p class="small">انتخاب تو روی همین گوشی ذخیره می‌شود و روی همه بخش‌ها و نمودارها اعمال می‌شود.</p>
+  <h4>📳 بازخورد لمسی آیکون‌ها</h4>
+  <div class="chkRow"><span>📳 لرزش هنگام لمس آیکون‌ها</span><input type="checkbox" id="tapVibToggle" onchange="setTapVib(this.checked)"></div>
+  <p class="small">با روشن بودن، هنگام زدن روی هر آیکون یا دکمه گوشی یک لرزش کوتاه می‌کند و رنگ آیکون عوض می‌شود تا بفهمی لمس شده است. خاموش کردنش فقط لرزش لمس را قطع می‌کند؛ لرزش آلارم‌ها کلید جدا دارد.</p>
+  <h4>🔔 صدا و لرزش آلارم‌ها</h4>
+  <div class="chkRow"><span>📳 لرزش آلارم‌ها</span><input type="checkbox" id="alarmVibToggle" onchange="setAlarmVib(this.checked)"></div>
+  <div class="chkRow"><span>🔊 صدای آلارم</span><input type="checkbox" id="alarmSoundToggle" onchange="setAlarmSoundOn(this.checked)"></div>
+  <p class="small" id="alarmFxStatus"></p>
+  <p class="small">این دو کلید روی همه آلارم‌ها اثر می‌گذارند: خرید و فروش، فیوچرز، پامپ و دامپ، حد ضرر و حد سود، رویدادهای اقتصادی آمریکا، دامیننس تتر و طلا و نقره. با خاموش بودن صدا یا لرزش، بنر روی صفحه، اعلان اندروید و تاریخچه آلارم همچنان کار می‌کنند.</p>
+  <button class="btn" onclick="testAlarm()">🔔 تست آلارم با تنظیمات فعلی</button>
+ </div>
+ <div class="card"><h3>🔒 قفل صفحه (رمز PIN)</h3>
+  <p class="small" id="pinStatus"></p>
+  <label id="curPinLabel">رمز فعلی (اگر قفل فعال است)</label>
+  <input id="curPin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" style="direction:ltr;text-align:center;letter-spacing:6px">
+  <label>رمز جدید (۴ تا ۸ رقم)</label>
+  <input id="newPin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" style="direction:ltr;text-align:center;letter-spacing:6px">
+  <label>تکرار رمز جدید</label>
+  <input id="newPin2" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" style="direction:ltr;text-align:center;letter-spacing:6px">
+  <button class="btn" onclick="savePin()">ذخیره / تغییر رمز قفل</button>
+  <button class="btn btnDanger" onclick="disablePin()">خاموش کردن قفل صفحه</button>
+  <button class="btn" onclick="lockNow(true)">🔒 همین حالا قفل کن (تست)</button>
+  <h4>🔐 قفل بیومتریک (اثر انگشت / چهره)</h4>
+  <div class="chkRow"><span>🔐 قفل بیومتریک</span><input type="checkbox" id="bioToggle" onchange="setBioEnabled(this.checked)"></div>
+  <p class="small" id="bioStatus">در حال بررسی حسگر اثر انگشت/چهره گوشی…</p>
+  <button class="btn" onclick="testBiometric()">👆 تست اثر انگشت</button>
+  <p class="small">با فعال بودن قفل بیومتریک، هنگام باز کردن اپ و برگشت از پس‌زمینه اول اثر انگشت/چهره خواسته می‌شود و رمز PIN همیشه به‌عنوان جایگزین می‌ماند (برای همین اول باید PIN ذخیره کنی). داده بیومتریک را خود اندروید نگه می‌دارد و برنامه به آن دسترسی ندارد و چیزی ذخیره نمی‌کند.</p>
+  <p class="small">رمز به‌صورت هش‌شده ذخیره می‌شود، نه متن ساده. با فعال بودن قفل، هنگام باز کردن اپ و برگشت از پس‌زمینه رمز خواسته می‌شود. رمز را فراموش نکن؛ راه بازیابی داخل اپ نیست و در صورت فراموشی باید داده‌های اپ از تنظیمات اندروید پاک شود.</p>
+ </div>
+ <div class="card"><h3>⚡ قیمت لحظه‌ای (وب‌سوکت)</h3>
+  <div class="seg" id="liveSeg">
+   <button data-live-mode="on" onclick="setLiveEnabled(true)">⚡ روشن (لحظه‌ای)</button>
+   <button data-live-mode="off" onclick="setLiveEnabled(false)">⏸ خاموش</button>
+  </div>
+  <h4>🌐 دامنه قیمت لحظه‌ای</h4>
+  <div class="seg" id="liveScopeSeg">
+   <button data-live-scope="all" onclick="setLiveScope('all')">🌐 همه ارزها</button>
+   <button data-live-scope="main" onclick="setLiveScope('main')">🔋 فقط اصلی‌ها (کم‌مصرف)</button>
+  </div>
+  <p class="small">با روشن بودن، قیمت <b>همه ارزهای فهرست</b> (حدود ۲۵۰ ارز) که در صرافی متصل جفت USDT دارند، ثانیه‌ای با وب‌سوکت از صرافی (Binance/Bybit/OKX/Gate) به‌روز می‌شود و سبز/قرمز چشمک می‌زند؛ بالای اپ می‌بینی چند ارز واقعاً لحظه‌ای‌اند. ارزهایی که جفت USDT ندارند با بروزرسانی ۶۰ ثانیه‌ای تازه می‌شوند و کنارشان 🕐 می‌آید. اگر اینترنت یا باتری برایت مهم است «فقط اصلی‌ها» را بزن. هنگام بسته یا قفل بودن اپ اتصال قطع می‌شود. اگر وب‌سوکت در شبکه تو مسدود باشد، اپ خودکار به بروزرسانی ۶۰ ثانیه‌ای برمی‌گردد.</p>
+ </div>
+ <div class="card"><h3>🚨 تنظیمات آلارم خرید و فروش</h3>
+  <div class="chkRow"><span>🟢 آلارم خرید اسپات</span><input type="checkbox" id="saBuy" onchange="saveSigAlarmSettings()"></div>
+  <div class="chkRow"><span>🔴 آلارم فروش اسپات</span><input type="checkbox" id="saSell" onchange="saveSigAlarmSettings()"></div>
+  <div class="chkRow"><span>🎯 آلارم فیوچرز (لانگ و شورت)</span><input type="checkbox" id="saFut" onchange="saveSigAlarmSettings()"></div>
+  <h4>🎚️ حساسیت آلارم</h4>
+  <div class="seg" id="sensSeg">
+   <button data-sens="conservative" onclick="setSensitivity('conservative')">🛡️ محافظه‌کار</button>
+   <button data-sens="balanced" onclick="setSensitivity('balanced')">⚖️ متعادل</button>
+   <button data-sens="sensitive" onclick="setSensitivity('sensitive')">⚡ حساس</button>
+  </div>
+  <p class="small" id="sensHint"></p>
+  <h4>🎯 دامنه ارزها</h4>
+  <div class="seg" id="scopeSeg">
+   <button data-scope="all" onclick="setAlarmScope('all')">🌐 همه ارزهای برتر</button>
+   <button data-scope="watch" onclick="setAlarmScope('watch')">⭐ فقط دیده‌بان من</button>
+  </div>
+  <label>⭐ دیده‌بان (نمادها با ویرگول، مثلاً BTC, ETH, SOL)</label>
+  <input id="watchInput" placeholder="BTC, ETH, SOL" style="direction:ltr;text-align:left" onchange="saveWatchlist()">
+  <label>⏳ فاصله بین دو آلارم یک ارز (ضد اسپم)</label>
+  <select id="saCooldown" onchange="saveSigAlarmSettings()">
+   <option value="15">۱۵ دقیقه</option><option value="30">۳۰ دقیقه</option>
+   <option value="60">۶۰ دقیقه</option><option value="120">۲ ساعت</option>
+  </select>
+  <div class="chkRow"><span>🌙 ساعات سکوت (بدون صدا و لرزش)</span><input type="checkbox" id="saQuietOn" onchange="saveSigAlarmSettings()"></div>
+  <div class="timeRow"><div><label>از ساعت</label><input id="saQuietFrom" type="time" value="23:00" onchange="saveSigAlarmSettings()"></div>
+  <div><label>تا ساعت</label><input id="saQuietTo" type="time" value="07:00" onchange="saveSigAlarmSettings()"></div></div>
+  <button class="btn" onclick="testAlarm()">🔔 تست آلارم</button>
+  <p class="small">آلارم خودکار وقتی اپ باز است بررسی می‌شود؛ برای آلارم هنگام بسته بودن اپ، «🌙 فعالیت در پس‌زمینه» را در تنظیمات ← اعلان و آلارم روشن کن. سیگنال‌ها قطعی نیستند و مشاوره مالی محسوب نمی‌شوند.</p>
+ </div>
+ <div class="card"><h3>📋 کپی و اشتراک‌گذاری</h3>
+  <p class="small">کنار اسم هر ارز و هر کانترکت، دکمه «کپی» و «اشتراک» هست. با «کپی» متن در حافظه گوشی ذخیره می‌شود و با «اشتراک» می‌توانی آن را به تلگرام، واتساپ و بقیه برنامه‌ها بفرستی.</p>
+ </div>
+
+ <div class="card"><h3>💾 پشتیبان‌گیری و بازیابی</h3>
+  <p class="small">از علاقه‌مندی‌ها، پورتفوی، آلارم‌ها، ژورنال و تنظیمات یک نسخه پشتیبان (JSON) بگیر و جایی امن نگه دار؛ با آن می‌توانی روی گوشی جدید یا بعد از پاک شدن داده‌ها همه‌چیز را برگردانی. رمز PIN و قفل بیومتریک عمداً داخل پشتیبان نیستند.</p>
+  <button class="btn" onclick="exportBackup()">📤 ساخت و اشتراک‌گذاری پشتیبان</button>
+  <button class="btn" onclick="copyBackup()">📋 کپی متن پشتیبان</button>
+  <label>بازیابی: متن پشتیبان را این‌جا بچسبان</label><div class="copyRow"><button class="miniBtn" onclick="pasteInto('backupIn')">📋 چسباندن متن پشتیبان</button></div>
+  <textarea id="backupIn" rows="4" placeholder='{"app":"signal","version":1,...}'></textarea>
+  <button class="btn" onclick="importBackup()">♻️ بازیابی از متن پشتیبان</button>
+  <p class="small">⚠️ بازیابی، داده‌های فعلی برنامه را با داده‌های پشتیبان جایگزین می‌کند. فقط پشتیبانی را وارد کن که خودت ساخته‌ای.</p>
+ </div>
+ <div class="card"><h3>📱 ویجت صفحه اصلی گوشی</h3>
+  <p class="small">ویجت «کریپتوپالس» قیمت بیت‌کوین، تتر به تومان و علاقه‌مندی‌هایت را روی صفحه اصلی گوشی نشان می‌دهد و با زدن روی آن برنامه باز می‌شود. هر ۳۰ دقیقه خودکار تازه می‌شود (محدودیت اندروید) و قیمت‌ها از CoinGecko و Nobitex گرفته می‌شوند.</p>
+  <p class="small"><b>نحوه اضافه کردن:</b> روی فضای خالی صفحه اصلی گوشی نگه دار ← «ویجت‌ها» (Widgets) ← برنامه «کریپتوپالس» را پیدا کن ← ویجت را نگه دار و روی صفحه اصلی بگذار. اگر ویجت را نمی‌بینی، یک بار برنامه را باز و بسته کن و دوباره امتحان کن.</p>
+  <button class="btn" onclick="gotoTab('daily')">📰 خلاصه روزانه و اعلان صبحگاهی</button>
+ </div>
+ <div class="card"><h3>🎨 شخصی‌سازی</h3><h4>رنگ برنامه</h4><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="swatch" data-accenttheme="blue" style="background:#4f8cff" onclick="setAccentTheme('blue')" title="آبی"></button><button class="swatch" data-accenttheme="green" style="background:#16c784" onclick="setAccentTheme('green')" title="سبز"></button><button class="swatch" data-accenttheme="purple" style="background:#9b5cff" onclick="setAccentTheme('purple')" title="بنفش"></button><button class="swatch" data-accenttheme="gold" style="background:#f5b50a" onclick="setAccentTheme('gold')" title="طلایی"></button><button class="swatch" data-accenttheme="red" style="background:#ea3943" onclick="setAccentTheme('red')" title="قرمز"></button><button class="swatch" data-accenttheme="teal" style="background:#19c2c2" onclick="setAccentTheme('teal')" title="فیروزه‌ای"></button><label class="small">رنگ دلخواه <input type="color" value="#4f8cff" style="width:52px;height:44px;padding:2px" onchange="setCustomAccent(this.value)"></label></div><h4>💡 نور پس‌زمینه: <span id="brightnessVal">۱۰۰٪</span></h4><input type="range" id="brightnessRange" min="50" max="150" step="5" value="100" oninput="setBrightness(this.value)"><p class="small">نور پس‌زمینه برنامه را کم یا زیاد کن؛ همان لحظه پیش‌نمایش می‌بینی و در حالت روز و شب هر دو کار می‌کند.</p><h4>📐 تراکم نمایش</h4><div class="seg"><button data-density="comfort" onclick="setDensity('comfort')">راحت</button><button data-density="compact" onclick="setDensity('compact')">فشرده</button></div><label>🏠 صفحه شروع برنامه</label><select id="homeTabSel" onchange="setHomeTab(this.value)"><option value="market">🪙 بازار</option><option value="signals">🚦 سیگنال‌ها</option><option value="favs">⭐ علاقه‌مندی‌ها</option><option value="futures">🎯 فیوچرز</option><option value="pumpdump">🚨 پامپ و دامپ</option><option value="portfolio">💼 پورتفوی</option><option value="menu">🗂️ همه بخش‌ها</option></select><div class="chkRow"><span>🎠 نمایش نوار آیکون ارزها</span><input type="checkbox" id="railToggle" onchange="setShowRail(this.checked)"></div><div class="chkRow"><span>📊 نمایش کارت‌های آماری بالای صفحه</span><input type="checkbox" id="statsToggle" onchange="setShowStats(this.checked)"></div><p class="small" id="personalStatus"></p></div><div class="card"><h3>🎙️ دستیار صوتی فارسی</h3><div class="chkRow"><span>فعال بودن دستیار صوتی</span><input type="checkbox" id="assistantToggle" onchange="setAssistant(this.checked)"></div><p class="small" id="assistantStatus"></p><p class="small" id="ttsVoiceStatus">در حال بررسی صدای فارسی…</p><h4>🔊 سرعت صدا: <span id="ttsRateVal"></span></h4><input type="range" id="ttsRateRange" min="60" max="140" step="2" value="92" oninput="setTtsParam('rate',this.value)"><h4>🎵 زیر و بمی صدا: <span id="ttsPitchVal"></span></h4><input type="range" id="ttsPitchRange" min="70" max="130" step="2" value="100" oninput="setTtsParam('pitch',this.value)"><h4>🔈 بلندی صدا: <span id="ttsVolumeVal"></span></h4><input type="range" id="ttsVolumeRange" min="10" max="100" step="5" value="100" oninput="setTtsParam('volume',this.value)"><button class="btn" onclick="testVoiceAlert()">🔊 تست صدای فارسی</button><button class="btn" onclick="installPersianVoice()">⬇️ نصب صدای فارسی</button><button class="btn" onclick="openTtsSettings()">⚙️ تنظیمات صدای گوشی</button><button class="btn" onclick="recheckTts()">🔄 بررسی دوباره صدای فارسی</button><p class="small">اگر صدای فارسی نصب نباشد، برنامه عربی حرف نمی‌زند و جواب را فقط می‌نویسد. برای نصب: دکمه «نصب صدای فارسی» ← زبان فارسی (Persian / fa-IR) را دانلود کن ← برگرد و «بررسی دوباره» را بزن. در گوشی‌های سامسونگ مسیر دستی: تنظیمات ← مدیریت عمومی ← تبدیل متن به گفتار. در بقیه گوشی‌ها: تنظیمات ← زبان و ورودی ← خروجی تبدیل متن به گفتار ← موتور صدا (Google) ← نصب داده‌های صوتی ← فارسی.</p><button class="btn" onclick="gotoTab('assistant')">🎙️ باز کردن دستیار صوتی</button><p class="small">برای شنیدن صدا، برنامه فقط وقتی روی دکمه میکروفون بزنی اجازه میکروفون می‌خواهد؛ صدا روی گوشی پردازش می‌شود و جایی ذخیره نمی‌شود.</p></div><div class="card"><h3>📶 کم‌مصرف، آفلاین و اندازه فونت</h3><div class="chkRow"><span>📶 حالت کم‌مصرف (اینترنت و باتری کمتر)</span><input type="checkbox" id="dataSaverToggle" onchange="setDataSaver(this.checked)"></div><p class="small">در حالت کم‌مصرف فهرست بازار کوتاه‌تر، عکس‌ها مخفی و بروزرسانی کندتر می‌شود. آخرین داده بازار روی گوشی ذخیره می‌شود تا آفلاین هم با زمان آخرین بروزرسانی ببینی.</p><h4>🔤 اندازه فونت</h4><div class="seg"><button data-fontscale="small" onclick="setFontScale('small')">کوچک</button><button data-fontscale="normal" onclick="setFontScale('normal')">معمولی</button><button data-fontscale="large" onclick="setFontScale('large')">بزرگ</button><button data-fontscale="xlarge" onclick="setFontScale('xlarge')">خیلی بزرگ</button></div><h4>🔡 قلم برنامه</h4><div class="seg"><button data-fontfamily="default" onclick="setFontFamily('default')">پیش‌فرض</button><button data-fontfamily="sans" onclick="setFontFamily('sans')">ساده</button><button data-fontfamily="serif" onclick="setFontFamily('serif')">کتابی</button><button data-fontfamily="condensed" onclick="setFontFamily('condensed')">فشرده</button><button data-fontfamily="mono" onclick="setFontFamily('mono')">تایپی</button></div><h4>↔️ اندازه دقیق فونت: <span id="fontPctVal">۱۰۰٪</span></h4><input type="range" id="fontPctRange" min="80" max="140" step="5" value="100" oninput="setFontPct(this.value)"><div id="fontPreview" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:var(--card2)">پیش‌نمایش قلم کریپتوپالس — بیت‌کوین Bitcoin ₿ ۱۲۳۴۵</div><p class="small">اندازه و قلم همان لحظه روی همه متن‌ها، دکمه‌ها و کارت‌های برنامه اعمال و ذخیره می‌شود.</p><div class="chkRow"><span>◐ کنتراست بالا (خوانایی بیشتر)</span><input type="checkbox" id="contrastToggle" onchange="setContrast(this.checked)"></div><div class="chkRow"><span>♿ حالت لمس آسان (دکمه‌های بزرگ‌تر)</span><input type="checkbox" id="easyTouchToggle" onchange="setEasyTouch(this.checked)"></div><div class="chkRow"><span>🎨 آیکون‌های سه‌بعدی</span><input type="checkbox" id="icons3dToggle" onchange="setIcons3d(this.checked)"></div><div class="chkRow"><span>✨ انیمیشن‌های رابط کاربری</span><input type="checkbox" id="uiAnimToggle" onchange="setUiAnim(this.checked)"></div><div class="chkRow"><span>🎙️ دکمه شناور دستیار صوتی</span><input type="checkbox" id="fabToggle" onchange="setFabAssistant(this.checked)"></div><p class="small">انیمیشن‌ها شامل جابه‌جایی نرم بین بخش‌ها، اسکلتون بارگذاری، کشیدن صفحه بازار به پایین برای بروزرسانی، سوایپ بین تب‌های اصلی و باز شدن صفحه ارز از پایین است. اگر حرکت صفحه اذیتت می‌کند خاموشش کن؛ تنظیم «کاهش حرکت» گوشی هم خودکار رعایت می‌شود. نگه داشتن انگشت روی هر ارز، گزینه‌های سریع (علاقه‌مندی، آلارم، خرید آزمایشی، اشتراک و اندیکاتور) را باز می‌کند.</p><p class="small" id="displayStatus"></p></div><div class="card"><h3>🔊 هشدار صوتی فارسی</h3><div class="chkRow"><span>🔊 هشدار صوتی فارسی آلارم‌ها</span><input type="checkbox" id="voiceAlertToggle" onchange="setVoiceAlerts(this.checked)"></div><p class="small" id="voiceStatus">در حال بررسی موتور صدای فارسی گوشی…</p><p class="small">با روشن بودن، آلارم خرید و فروش، پامپ و دامپ و حد ضرر با صدای فارسی خوانده می‌شود؛ مثلاً «آلارم خرید بیت‌کوین». این کلید جدا از صدای آلارم است. اگر صدای فارسی روی گوشی نصب نباشد، برنامه عربی یا زبان دیگری استفاده نمی‌کند؛ آلارم فقط نوشته و اعلان می‌شود تا صدای فارسی را از بخش دستیار صوتی در همین تنظیمات نصب کنی.</p><button class="btn" onclick="testVoiceAlert()">🔊 تست صدای فارسی</button><button class="btn" onclick="installPersianVoice()">⬇️ نصب صدای فارسی</button></div><div class="card"><h3>🎯 ریسک‌پذیری و اندازه موقعیت</h3>
+ <div class="seg" id="riskSeg">
+  <button data-risk="conservative" onclick="setRiskProfile('conservative')">🛡️ محافظه‌کار</button>
+  <button data-risk="balanced" onclick="setRiskProfile('balanced')">⚖️ متعادل</button>
+  <button data-risk="aggressive" onclick="setRiskProfile('aggressive')">🔥 جسور</button>
+ </div>
+ <div id="marketRiskBox" style="margin-top:8px"></div>
+ <label>سرمایه کل تو (تتر)</label><input id="riskCapital" type="number" inputmode="decimal" value="1000">
+ <button class="btn" onclick="renderRiskBox()">🎯 پیشنهاد اندازه موقعیت</button>
+ <p class="small" id="riskHint"></p>
+ <p class="small">این پیشنهاد بر اساس امتیاز ریسک کلی بازار و ریسک‌پذیری توست و روی پیش‌فرض اهرم فیوچرز تستی هم اثر می‌گذارد. پیشنهاد قطعی خرید نیست؛ همیشه حد ضرر داشته باش.</p></div>
+ <div class="card" id="telegramCard"><h3>🤖 ربات تلگرام کریپتوپالس</h3>
+ <p class="small">آلارم‌های کریپتوپالس (خرید/فروش، پامپ/دامپ، قیمت، حد ضرر/سود و…) می‌تواند به <b>ربات تلگرام شخصی خودت</b> هم فرستاده شود تا حتی وقتی برنامه باز نیست، در تلگرام خبرت کند. همراه هر پیام، شبکه و کانترکت ارز هم با قالب قابل کپی فرستاده می‌شود. ربات را خودت می‌سازی و فقط به چت خودت پیام می‌دهد.</p>
+ <div style="border:2px solid #ea3943;border-radius:14px;padding:10px 12px;margin:8px 0"><p class="small" style="margin:0">⚠️ <b>هشدار امنیتی:</b> توکن ربات مثل رمز عبور است؛ <b>به هیچ‌کس نده و از آن اسکرین‌شات نفرست.</b> توکن و Chat ID فقط روی همین گوشی ذخیره می‌شوند، در پشتیبان‌گیری برنامه نمی‌آیند و فقط به <b>api.telegram.org</b> فرستاده می‌شوند. اگر توکن لو رفت، در BotFather دستور <span style="direction:ltr;display:inline-block">/revoke</span> را بزن تا توکن قبلی باطل و توکن تازه ساخته شود.</p></div>
+ <h4>📖 راهنمای اتصال قدم‌به‌قدم</h4>
+ <ol style="line-height:2.1;font-size:14px;margin:4px 0;padding-inline-start:22px">
+  <li>در تلگرام ربات رسمی <b>@BotFather</b> را باز کن (دکمه زیر)، <b>Start</b> بزن و دستور <span style="direction:ltr;display:inline-block">/newbot</span> را بفرست. اول یک نام نمایشی بده (مثلاً <span style="direction:ltr;display:inline-block">CryptoPulse Alerts</span>)، بعد یک یوزرنیم یکتا که حتماً باید به <b>bot</b> ختم شود (مثلاً <span style="direction:ltr;display:inline-block">saeid_cryptopulse_bot</span>).</li>
+  <li>BotFather در پایان یک <b>توکن</b> می‌دهد (شبیه <span style="direction:ltr;display:inline-block">123456789:AA…</span>). همان توکن را کپی کن و در کادر «توکن ربات» پایین بچسبان؛ یوزرنیم ربات را هم بدون @ در کادر خودش وارد کن.</li>
+  <li>دکمه «✈️ باز کردن ربات من در تلگرام» را بزن تا رباتت باز شود؛ <b>Start / شروع</b> را بزن و یک پیام مثل «سلام» به رباتت بفرست. بدون این قدم، تلگرام اجازه نمی‌دهد ربات به تو پیام بدهد.</li>
+  <li>به همین صفحه برگرد و دکمه «🔎 دریافت خودکار Chat ID» را بزن تا شناسه چت از پیام خودت خوانده و ذخیره شود. اگر خودکار نشد، دستی هم می‌شود: در مرورگر آدرس <span style="direction:ltr;display:inline-block;word-break:break-all">https://api.telegram.org/bot&lt;توکن&gt;/getUpdates</span> را باز کن (به‌جای &lt;توکن&gt; توکن خودت) و عدد جلوی <span style="direction:ltr;display:inline-block">"chat":{"id":…}</span> همان Chat ID توست؛ این آدرس چون توکن دارد محرمانه است، برای کسی نفرستش.</li>
+  <li>کلید «📬 ارسال آلارم به تلگرام من» را روشن کن و دکمه «📬 ارسال پیام تست به تلگرام» را بزن؛ پیام تست باید همان لحظه در چت رباتت بیاید. از این به بعد هر آلارم برنامه به تلگرام تو هم می‌رود (در ساعات سکوت آلارم، تلگرام هم ساکت است).</li>
+ </ol>
+ <button class="btn" onclick="openBotFather()">🤖 باز کردن BotFather در تلگرام (ساخت ربات)</button>
+ <button class="btn" onclick="copyTelegramGuide()">📋 کپی راهنمای اتصال ربات تلگرام</button>
+ <div class="chkRow"><span>📬 ارسال آلارم به تلگرام من</span><input type="checkbox" id="tgToggle" onchange="setTelegramOn(this.checked)"></div>
+ <label>📨 پیام تلگرام</label><select id="tgDetail" onchange="setTelegramDetail(this.value)"><option value="summary">خلاصه (پیش‌فرض) — خلوت و حرفه‌ای</option><option value="full">کامل — همه جزئیات</option></select>
+ <div class="chkRow"><span>⚡ اولویت سرعت تلگرام (خاموش کردن تأخیر کم‌مصرف)</span><input type="checkbox" id="tgPriority" checked onchange="setTelegramPriority(this.checked)"></div>
+ <p class="small">با اولویت سرعت، حالت کم‌مصرف فاصله بررسی را زیاد نمی‌کند و متن آلارم فوری ارسال می‌شود؛ مصرف باتری بیشتر می‌شود. برای کمترین تأخیر، فاصله بررسی پس‌زمینه را ۱ یا ۳ دقیقه بگذار.</p>
+ <p class="small" id="tgDiag">تشخیص ارسال تلگرام: هنوز ارسالی ثبت نشده.</p>
+ <label>یوزرنیم ربات (Bot Username) — بدون @</label><input id="tgBotUsername" autocomplete="off" autocapitalize="none" placeholder="مثلاً saeid_cryptopulse_bot" style="direction:ltr;text-align:left">
+ <button class="btn" id="tgOpenBotBtn" onclick="openTelegramBot()">✈️ باز کردن ربات من در تلگرام</button>
+ <label>توکن ربات (Bot Token) 🔐 محرمانه</label><input id="tgToken" type="password" autocomplete="off" autocapitalize="none" placeholder="123456789:AA…" style="direction:ltr;text-align:left">
+ <label>شناسه چت (Chat ID)</label><input id="tgChat" inputmode="numeric" autocomplete="off" placeholder="مثلاً 123456789" style="direction:ltr;text-align:left">
+ <button class="btn" onclick="saveTelegram()">💾 ذخیره تنظیمات ربات تلگرام</button>
+ <button class="btn" onclick="fetchTelegramChatId(this)">🔎 دریافت خودکار Chat ID از پیام من به ربات</button>
+ <button class="btn" onclick="testTelegram(this)">📬 ارسال پیام تست به تلگرام</button>
+ <button class="btn" onclick="testTelegramAlarm(this)">🚨 ارسال آلارم تست سیگنال به تلگرام (SL و TP1 تا TP3)</button>
+ <button class="btn" onclick="retryTelegramQueue(this)">🔁 تلاش دوباره برای پیام‌های تلگرام در صف</button>
+ <button class="btn btnDanger" onclick="clearTelegram()">🗑️ حذف توکن و تنظیمات ربات از گوشی</button>
+ <p class="small" id="tgStatus"></p></div>
+ <div class="card"><h3>ℹ️ درباره برنامه</h3><div style="text-align:center;padding:4px 0"><svg class="appLogo" width="72" height="72" viewBox="0 0 108 108" role="img" aria-label="لوگوی کریپتوپالس" style="vertical-align:middle;border-radius:18px;box-shadow:0 6px 18px rgba(0,0,0,.35)"><defs><linearGradient id="lga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#071030"/><stop offset=".45" stop-color="#4c1d95"/><stop offset=".8" stop-color="#0891b2"/><stop offset="1" stop-color="#059669"/></linearGradient><radialGradient id="cga" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fde68a"/><stop offset=".55" stop-color="#fbbf24"/><stop offset="1" stop-color="#d97706"/></radialGradient></defs><rect width="108" height="108" rx="24" fill="url(#lga)"/><circle cx="54" cy="54" r="30" fill="#92400e"/><circle cx="54" cy="52" r="30" fill="url(#cga)"/><circle cx="54" cy="52" r="23" fill="none" stroke="#fef3c7" stroke-width="2.5"/><polyline points="34,60 45,60 50,48 56,70 61,56 70,46" fill="none" stroke="#047857" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><polyline points="34,60 45,60 50,48 56,70 61,56 70,46" fill="none" stroke="#34ffc4" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><polygon points="80,38 71,39 78,47" fill="#34ffc4"/><path d="M82 22 l1.6 5 5 1.6 -5 1.6 -1.6 5 -1.6 -5 -5 -1.6 5 -1.6z" fill="#fff"/></svg><div style="font-weight:800">کریپتوپالس</div><div class="small">CryptoPulse — نبض زنده بازار ارز دیجیتال</div></div>
+  <div class="chkRow"><span>📱 نام برنامه</span><b>کریپتوپالس</b></div>
+  <div class="chkRow"><span>🔢 نسخه</span><b>۹٫۴ (85)</b></div>
+  <div class="chkRow"><span>🛠️ سازنده</span><b>سعید اسعدی</b></div>
+  <p class="small">📖 «کریپتوپالس» (CryptoPulse) — نبض زنده بازار ارز دیجیتال؛ دستیار فارسی بازار ارز دیجیتال است؛ برای آشنایی سریع با برنامه و کاربردهایش، معرفی برنامه را ببین.</p><button class="btn" onclick="gotoTab('intro')">📖 معرفی برنامه</button><button class="btn" onclick="showChangelogHistory()">📋 تغییرات نسخه‌ها</button><button class="btn" onclick="startIconTour()">🎓 آموزش آیکون‌ها</button><button class="btn" onclick="shareAppApk()">📤 ارسال فایل برنامه (APK) برای دیگران</button><button class="btn" onclick="shareAppText()">✉️ ارسال متن معرفی برنامه</button><button class="btn" onclick="copyAppIntro()">📋 کپی متن معرفی</button>
+ </div>
+ <div class="card"><h3>🔄 بروزرسانی برنامه</h3>
+  <div class="chkRow"><span>📱 نسخه فعلی برنامه</span><b id="updCurrent">۵٫۰ (41)</b></div>
+  <div class="chkRow"><span>🆕 آخرین نسخه منتشرشده</span><b id="updLatest">هنوز بررسی نشده</b></div>
+  <div class="chkRow"><span>🕘 آخرین بررسی</span><b id="updLastCheck">—</b></div>
+  <p class="small" id="updStatus">برای دیدن آخرین نسخه، دکمه «بررسی بروزرسانی» را بزن. برنامه خودش هم هنگام باز شدن و هر ۶ ساعت از مخزن رسمی گیت‌هاب <b>github.com/saeidlord/cryptopulse</b> بررسی می‌کند و اگر نسخه جدیدی باشد، داخل برنامه آلارم و بنر «آپدیت جدید در دسترس است» می‌بینی؛ با زدن «دانلود و نصب آپدیت» فایل داخل خود برنامه دانلود و صحتش بررسی می‌شود و نصب نهایی را اندروید با تأیید خودت انجام می‌دهد.</p>
+  <button class="btn" id="updCheckBtn" style="font-size:17px;padding:15px" onclick="checkForUpdate(true,this)"><span class="spinIc">🔄</span> بررسی بروزرسانی</button>
+  <div id="updNotes" class="small" style="white-space:pre-line"></div><button class="btn" onclick="toggleChangelogHistory()">📋 تغییرات نسخه‌ها</button><div id="clHistory" style="display:none;line-height:2;font-size:13px"></div>
+  <div class="card" style="margin:10px 0"><h3>🛡️ چرا گوگل‌پلی هنگام نصب اخطار می‌دهد؟</h3>
+  <p class="small">کریپتوپالس فعلاً در فروشگاه Google Play منتشر نشده و از مخزن رسمی گیت‌هاب نصب می‌شود؛ به همین دلیل Play Protect برای برنامه‌های خارج از Play Store اخطار «برنامه ناشناخته» نشان می‌دهد. این اخطار به‌تنهایی یعنی برنامه مخرب است نیست، ولی همیشه فقط از منبع رسمی نصب کن.</p>
+  <p class="small">✅ منبع رسمی: <b style="direction:ltr;display:inline-block">github.com/saeidlord/cryptopulse</b> — آپدیت داخل برنامه هم فقط از همین مخزن دانلود می‌شود و اندازه و SHA-256 فایل قبل از نصب خودکار بررسی می‌شود.</p>
+  <p class="small">🔐 SHA-256 آخرین نسخه منتشرشده: <span id="playProtectSha" style="direction:ltr;display:block;word-break:break-all;font-family:monospace">بعد از «بررسی بروزرسانی» اینجا نشان داده می‌شود</span></p>
+  <p class="small">📲 هنگام اخطار Play Protect: روی <b>«جزئیات بیشتر / More details»</b> بزن ← <b>«نصب با این حال / Install anyway»</b> را انتخاب کن. ⚠️ Play Protect را برای همیشه خاموش نکن؛ فقط برای همین نصب از منبع رسمی ادامه بده. اگر فایل را از کانال یا لینک ناشناس گرفته‌ای، نصبش نکن.</p></div>
+  <button class="btn" id="updDownloadBtn" style="display:none;font-size:16px;padding:14px" onclick="downloadUpdate()">⬇️ دانلود و نصب آپدیت</button>
+  <p class="small">نصب نهایی را اندروید با تأیید خودت انجام می‌دهد؛ برنامه قبلی را حذف نکن تا آپدیت روی همان نصب شود و داده‌هایت بماند. ⚠️ آپدیت را فقط از همین لینک رسمی داخل برنامه دانلود کن و دامنه مقصد را قبل از نصب چک کن.</p>
+  <div class="chkRow"><span>🔔 بررسی خودکار آپدیت و آلارم</span><input type="checkbox" id="updAutoToggle" onchange="setUpdateAuto(this.checked)"></div>
+  <button class="btn" onclick="resetUpdateSnooze()">⏰ لغو تعویق یادآوری آپدیت</button>
+  <details><summary class="small">⚙️ تنظیم پیشرفته آدرس آپدیت</summary>
+  <label>آدرس فایل آپدیت (مانیفست) — فقط اگر سازنده آدرس جدیدی داد عوضش کن</label>
+  <input id="updManifestUrl" style="direction:ltr;text-align:left" placeholder="https://…/update.json">
+  <button class="btn" onclick="saveUpdateManifestUrl()">💾 ذخیره آدرس آپدیت</button>
+  <button class="btn" onclick="resetUpdateManifestUrl()">↩️ برگرداندن آدرس پیش‌فرض</button>
+  </details>
+ </div>
+</section>
+
+<section id="tab-favs" class="tab">
+ <div class="card"><h3>⭐ علاقه‌مندی‌ها (Favorites)</h3>
+ <p class="small">ارزهایی که با ستاره نشانه‌دار کرده‌ای این‌جا با قیمت زنده و سیگنال نمایش داده می‌شوند و روی همین گوشی ذخیره می‌مانند. برای حذف، دوباره ستاره را بزن.</p>
+ <div class="chkRow"><span>🔔 آلارم خرید/فروش فقط برای علاقه‌مندی‌ها</span><input type="checkbox" id="favAlarmOnly" onchange="setFavAlarmOnly(this.checked)"></div>
+ <div id="favList"></div></div>
+</section>
+<section id="tab-hot" class="tab">
+ <div class="card"><h3>🔥 داغ‌ترین‌های بازار (۲۴ ساعته)</h3><p class="small">از داده زنده بازار؛ ارزهای با ارزش بازار کمتر از ۱۰ میلیون دلار برای حذف نویز کنار گذاشته شده‌اند.</p></div>
+ <div class="card"><h3>🚀 بیشترین رشد</h3><div id="hotGainers"></div></div>
+ <div class="card"><h3>📉 بیشترین ریزش</h3><div id="hotLosers"></div></div>
+ <div class="card"><h3>💰 بیشترین حجم معامله</h3><div id="hotVolume"></div></div>
+ <div class="card"><h3>🌊 پرنوسان‌ترین‌ها</h3><div id="hotVolatile"></div></div>
+</section>
+<section id="tab-tools" class="tab">
+ <div class="card"><h3>🔄 مبدل ارز</h3>
+  <label>ارز</label><select id="cvCoin"></select>
+  <label>مقدار ارز</label><input id="cvAmount" type="number" inputmode="decimal" value="1">
+  <button class="btn" onclick="calcConvert()">تبدیل کن</button><div id="cvOut"></div></div>
+ <div class="card"><h3>🧮 ماشین‌حساب حجم معامله و ریسک</h3>
+  <label>سرمایه کل (دلار)</label><input id="psCapital" type="number" inputmode="decimal" placeholder="1000">
+  <label>ریسک هر معامله (٪)</label><input id="psRisk" type="number" inputmode="decimal" value="1">
+  <label>قیمت ورود (دلار)</label><input id="psEntry" type="number" inputmode="decimal">
+  <label>قیمت حد ضرر (دلار)</label><input id="psStop" type="number" inputmode="decimal">
+  <button class="btn" onclick="calcPosition()">محاسبه حجم معامله</button><div id="psOut"></div></div>
+ <div class="card"><h3>📈 سود/ضرر و لیکویید تقریبی (فیوچرز)</h3>
+  <label>جهت</label><select id="plDir"><option value="long">🟢 لانگ (خرید)</option><option value="short">🔴 شورت (فروش)</option></select>
+  <div class="grid2"><div><label>مارجین (دلار)</label><input id="plMargin" type="number" inputmode="decimal" placeholder="100"></div>
+  <div><label>اهرم (×)</label><input id="plLev" type="number" inputmode="decimal" value="5"></div></div>
+  <div class="grid2"><div><label>قیمت ورود</label><input id="plEntry" type="number" inputmode="decimal"></div>
+  <div><label>قیمت خروج</label><input id="plExit" type="number" inputmode="decimal"></div></div>
+  <button class="btn" onclick="calcPnl()">محاسبه سود/ضرر</button><div id="plOut"></div>
+  <p class="small">قیمت لیکویید تقریبی است و کارمزد و حاشیه نگهداری صرافی را ندارد؛ عدد واقعی صرافی ملاک است.</p></div>
+ <div class="card"><h3>🪜 ماشین‌حساب DCA (خرید پله‌ای)</h3>
+  <label>مبلغ هر پله (دلار)</label><input id="dcaAmt" type="number" inputmode="decimal" placeholder="50">
+  <label>تعداد پله‌ها</label><input id="dcaN" type="number" inputmode="numeric" value="10">
+  <label>قیمت فعلی ارز (دلار)</label><input id="dcaPrice" type="number" inputmode="decimal">
+  <label>رشد فرضی قیمت تا پایان دوره (٪)</label><input id="dcaGrowth" type="number" inputmode="decimal" value="20">
+  <button class="btn" onclick="calcDca()">محاسبه DCA</button><div id="dcaOut"></div></div>
+</section>
+<section id="tab-portfolio" class="tab">
+ <div class="card"><h3>🗂️ پورتفوی‌های من</h3>
+  <p class="small">چند پورتفوی جدا داشته باش؛ مثلاً بلندمدت، ترید و ایردراپ. دارایی جدید به پورتفوی انتخاب‌شده اضافه می‌شود.</p>
+  <label>پورتفوی فعال</label><select id="pfActiveSel" onchange="setActivePf(this.value)"></select>
+  <div id="pfAllTotals"></div>
+  <label>نام پورتفوی جدید</label><input id="pfNewName" placeholder="مثلاً بلندمدت">
+  <div class="grid2"><button class="btn" onclick="createPortfolio()">➕ ساخت پورتفوی</button>
+  <button class="btn" onclick="renamePortfolio()">✏️ تغییر نام فعال</button></div>
+  <button class="btn btnDanger" onclick="deletePortfolio()">🗑️ حذف پورتفوی فعال</button>
+  <p class="small">حذف پورتفوی، دارایی‌های داخلش را هم حذف می‌کند؛ پورتفوی اصلی قابل حذف نیست.</p></div>
+ <div class="card"><h3>💼 پورتفوی دستی من</h3>
+  <p class="small">دارایی‌هایت را دستی ثبت کن؛ بدون اتصال به صرافی و بدون کلید API. فقط روی همین گوشی ذخیره می‌شود.</p>
+  <label>نماد ارز (انگلیسی)</label><input id="pfSymbol" placeholder="BTC" style="direction:ltr;text-align:left">
+  <div class="grid2"><div><label>مقدار</label><input id="pfAmount" type="number" inputmode="decimal" placeholder="0.05"></div>
+  <div><label>قیمت خرید (دلار)</label><input id="pfBuy" type="number" inputmode="decimal" placeholder="90000"></div></div>
+  <div class="grid2"><div><label>🛑 حد ضرر (دلار)</label><input id="pfStop" type="number" inputmode="decimal" placeholder="اختیاری"></div>
+  <div><label>🎯 حد سود (دلار)</label><input id="pfTarget" type="number" inputmode="decimal" placeholder="اختیاری"></div></div>
+  <label>🪜 حد ضرر متحرک (٪ زیر بالاترین قیمت، اختیاری)</label><input id="pfTrail" type="number" inputmode="decimal" placeholder="مثلاً ۵">
+  <button class="btn" onclick="addHolding()">➕ افزودن / ذخیره دارایی</button>
+  <p class="small">با حد ضرر/حد سود، وقتی قیمت به آن‌ها برسد آلارم فوری با صدا، لرزش و اعلان می‌گیری؛ نزدیک شدن به حد ضرر (۲٪) هم هشدار زودهنگام دارد.</p>
+  <div id="pfSummary"></div><div id="pfPro"></div><div id="pfList"></div></div>
+</section>
+<section id="tab-news" class="tab">
+ <div class="card"><h3>📰 اخبار مهم بازار</h3>
+  <p class="small">تیترهای انگلیسی از منابع عمومی (CoinDesk و در صورت عدم پاسخ Cointelegraph) با زمان انتشار؛ روی هر خبر بزن تا متن کامل در مرورگر باز شود. خبر ساختگی نمایش داده نمی‌شود.</p>
+  <button class="btn" onclick="loadNews()">دریافت آخرین اخبار</button>
+  <div id="newsList" style="margin-top:8px"></div></div>
+</section>
+<section id="tab-pumpdump" class="tab">
+ <div class="card"><h3>🚨 هشدار پامپ و دامپ (زودهنگام)</h3>
+ <p class="small">امتیاز پامپ و دامپ هر ارز از ترکیب چند عامل ساخته می‌شود: حجم غیرعادی، سرعت حرکت قیمت در چند تایم‌فریم، RSI/MACD/EMA، شکست حمایت/مقاومت، معاملات بزرگ نهنگی، Open Interest و فاندینگ و نسبت لانگ/شورت فیوچرز، نقدینگی و حجم استخرهای DEX، اختلاف قیمت آربیتراژ، احساسات اجتماعی و پشتیبانی تیم پروژه، اخبار شبکه‌های اجتماعی و رسانه‌ها، دامیننس تتر و بیت‌کوین، و داده‌های اقتصادی آمریکا. هر عامل با سهم و منبعش در جزئیات هر ارز مشخص است؛ عاملی که داده‌اش در دسترس نباشد «ناموجود» نشان داده می‌شود و در امتیاز حساب نمی‌شود.</p>
+ <p class="small">⚠️ این سیستم <b>هشدار زودهنگام احتمالی</b> است، نه پیش‌بینی قطعی: هیچ سیستمی نمی‌تواند پامپ یا دامپ را قبل از وقوع تضمین کند. «👀 زیر نظر» یعنی نشانه‌ها در حال شکل‌گیری‌اند و «🚨 هشدار قوی» یعنی چند عامل هم‌زمان هم‌جهت شده‌اند. مشاوره مالی نیست؛ حد ضرر و مدیریت سرمایه لازم است.</p>
+ <div class="regime" id="pdRegime">در حال محاسبه وضعیت بازار…</div>
+ <div class="small" id="pdStatus"></div>
+ <button class="btn" onclick="enrichPumpDump(true,this)">🔄 بروزرسانی عمیق عوامل (نهنگ، DEX، اجتماعی، اخبار، اقتصاد آمریکا)</button></div>
+ <div class="card"><h3>🛰️ اسکنر پامپ سرور</h3><label>تعداد نتایج</label><select id="cpPumpLimitSelTab" onchange="setCpPumpLimit(this.value)"><option value="5">۵ ارز</option><option value="10">۱۰ ارز</option><option value="20">۲۰ ارز</option><option value="30">۳۰ ارز</option><option value="50">۵۰ ارز</option></select><div id="cpPumpScanner" style="font-size:13.5px;line-height:1.95">در حال بررسی اسکنر سرور…</div>
+ <button class="btn" id="cpPumpRefreshBtn" onclick="refreshCpPump(this)">🔄 بروزرسانی اسکنر سرور</button></div>
+ <div class="card"><h3>⚙️ تنظیمات هشدار پامپ و دامپ</h3>
+  <div class="chkRow"><span>🚀 آلارم هشدار پامپ</span><input type="checkbox" id="pdPumpOn" onchange="savePdSettings()"></div>
+  <div class="chkRow"><span>📉 آلارم هشدار دامپ</span><input type="checkbox" id="pdDumpOn" onchange="savePdSettings()"></div>
+  <div class="chkRow"><span>💵 آلارم جهش/افت شدید دامیننس تتر</span><input type="checkbox" id="pdUsdtOn" onchange="savePdSettings()"></div>
+  <h4>🎚️ حساسیت</h4>
+  <div class="seg" id="pdSensSeg">
+   <button data-pdsens="conservative" onclick="setPdSens('conservative')">🛡️ محافظه‌کار</button>
+   <button data-pdsens="balanced" onclick="setPdSens('balanced')">⚖️ متعادل</button>
+   <button data-pdsens="sensitive" onclick="setPdSens('sensitive')">⚡ حساس</button>
+  </div>
+  <p class="small" id="pdSensHint"></p>
+  <h4>🎯 دامنه ارزها</h4>
+  <div class="seg" id="pdScopeSeg">
+   <button data-pdscope="all" onclick="setPdScope('all')">🌐 ارزهای برتر</button>
+   <button data-pdscope="fav" onclick="setPdScope('fav')">⭐ فقط علاقه‌مندی‌ها</button>
+  </div>
+  <p class="small">ضد اسپم و ساعات سکوت از تنظیمات آلارم خرید/فروش پیروی می‌کند. آلارم فقط هنگام عبور امتیاز از آستانه (تغییر سطح) زده می‌شود، نه با هر تیک قیمت.</p></div>
+ <div class="card"><h3>🚀 رتبه‌بندی ریسک پامپ</h3><div id="pdPumpList"><div class="loading">در حال محاسبه امتیازها…</div></div></div>
+ <div class="card"><h3>📉 رتبه‌بندی ریسک دامپ</h3><div id="pdDumpList"><div class="loading">در حال محاسبه امتیازها…</div></div></div>
+</section>
+<section id="tab-econ" class="tab">
+ <div class="card"><h3>🇺🇸 داده‌های اقتصادی آمریکا</h3>
+ <p class="small">آخرین مقدار رسمی از FRED (بانک مرکزی آمریکا) برای تورم CPI/PPI/PCE، اشتغال NFP، بیکاری، مدعیان بیکاری، GDP، خرده‌فروشی، نرخ بهره فدرال رزرو، بازده اوراق ۱۰ ساله و شاخص دلار. «پیش‌بینی» در منبع عمومی رایگان موجود نیست و عدد ساختگی نشان داده نمی‌شود. تاریخ انتشار تقویم، تقریبی و بر اساس الگوی معمول انتشار است؛ ساعت‌ها به وقت تهران نمایش داده می‌شوند.</p>
+ <div class="regime" id="macroRegime">در حال دریافت داده‌های اقتصادی آمریکا…</div>
+ <button class="btn" onclick="loadEcon(true,this)">🔄 بروزرسانی داده‌های اقتصادی آمریکا</button>
+ <div class="small" id="econStatus"></div>
+ <div id="econList"></div></div>
+ <div class="card"><h3>🗓️ رویدادهای مهم پیش‌رو و آلارم قبل از انتشار</h3>
+ <div class="chkRow"><span>🔔 آلارم ۱ ساعت و ۱۵ دقیقه قبل از CPI / FOMC / NFP</span><input type="checkbox" id="econAlarmOn" onchange="saveEconAlarm()"></div>
+ <p class="small">قبل از انتشار داده‌های مهم، نوسان بازار کریپتو معمولاً بالا می‌رود؛ آلارم برای آماده بودن و کم کردن ریسک/اهرم است، نه جهت معامله. آلارم وقتی اپ باز است بررسی می‌شود؛ با روشن بودن «فعالیت در پس‌زمینه» در تنظیمات، هنگام بسته بودن اپ هم می‌آید.</p>
+ <div id="econEvents"></div></div>
+ <div class="card"><h3>📰 آخرین اخبار اقتصادی آمریکا</h3>
+ <p class="small">تیترهای تازه از اطلاعیه‌های رسمی فدرال رزرو و اخبار مرتبط CoinDesk و Cointelegraph؛ با باز کردن این بخش خودکار بروزرسانی می‌شود. خلاصه فارسی ماشینی است و ممکن است دقیق نباشد؛ متن اصلی و دامنه منبع کنار هر خبر هست. انتشار خبرها ممکن است با کمی تأخیر باشد.</p>
+ <button class="btn" onclick="loadEconNews(true,this)">🔄 بروزرسانی اخبار اقتصادی آمریکا</button>
+ <div class="small" id="econNewsStatus"></div>
+ <div id="econNewsList" style="margin-top:8px"><div class="loading">در حال دریافت آخرین اخبار اقتصادی آمریکا…</div></div></div>
+</section>
+<section id="tab-yield" class="tab">
+ <div class="card"><h3>💰 وام و سود (Lending &amp; Yield)</h3>
+ <p class="small">بهترین نرخ‌های وام‌دهی (سود سپرده) و وام‌گیری ارزان‌تر و استخرهای نقدینگی پرسود و معتبر از داده عمومی DefiLlama. به‌صورت پیش‌فرض فقط استخرهای با نقدینگی بالا (TVL حداقل ۱۰ میلیون دلار) و بدون پرچم «داده پرت» نشان داده می‌شوند تا استخرهای کوچک و مشکوک حذف شوند؛ با گزینه «نمایش همه» می‌توانی همه را ببینی.</p>
+ <p class="small">⚠️ هشدار ریسک: APY ثابت نیست و هر لحظه عوض می‌شود؛ سود بالا یعنی ریسک بالا. ریسک قرارداد هوشمند، دی‌پگ استیبل‌کوین، ضرر ناپایدار (Impermanent Loss) در استخرهای دوطرفه و لیکویید شدن در وام‌گیری وجود دارد و هیچ سودی تضمینی نیست. قبل از واریز، پروتکل و کانترکت را از سایت رسمی خود پروتکل بررسی کن و با مبلغ کم شروع کن.</p>
+ <button class="btn" onclick="loadYield(true,this)">🔄 دریافت نرخ‌های وام و سود</button>
+ <div class="small" id="yieldStatus"></div>
+ <label>جست‌وجو (پروتکل، ارز یا شبکه)</label>
+ <input id="yieldSearch" placeholder="مثلاً Aave یا USDT یا Ethereum" style="direction:ltr;text-align:left" oninput="renderYield()">
+ <div class="grid2"><div><label>دارایی</label><select id="yieldAsset" onchange="renderYield()">
+  <option value="">همه دارایی‌ها</option><option value="USDT">USDT</option><option value="USDC">USDC</option>
+  <option value="BTC">BTC</option><option value="ETH">ETH</option><option value="stable">فقط استیبل‌کوین</option></select></div>
+ <div><label>مرتب‌سازی استخرها</label><select id="yieldSort" onchange="renderYield()">
+  <option value="apy">بیشترین APY</option><option value="tvl">بیشترین TVL</option><option value="vol">بیشترین حجم</option></select></div></div>
+ <div class="chkRow"><span>🪙 فقط استخرهای استیبل‌کوین</span><input type="checkbox" id="yieldStableOnly" onchange="renderYield()"></div>
+ <div class="chkRow"><span>👁️ نمایش همه (حتی TVL کم و مشکوک)</span><input type="checkbox" id="yieldShowAll" onchange="renderYield()"></div>
+ </div>
+ <div class="card"><h3>🏦 وام‌دهی و وام‌گیری (بهترین نرخ‌ها)</h3>
+ <p class="small">«سود سپرده» یعنی با گذاشتن دارایی در پروتکل سود می‌گیری؛ «نرخ وام» یعنی برای قرض گرفتن همان دارایی چقدر بهره می‌دهی. نسبت استفاده بالا یعنی نقدینگی آزاد کم و ریسک برداشت/لیکویید بیشتر.</p>
+ <div id="lendList"><div class="loading">برای دریافت نرخ‌ها دکمه بالا را بزن.</div></div></div>
+ <div class="card"><h3>🌊 استخرهای نقدینگی پرسود و معتبر</h3>
+ <div id="yieldPoolList"><div class="loading">برای دریافت استخرها دکمه بالا را بزن.</div></div></div>
+</section>
+
+<section id="tab-heatmap" class="tab">
+ <div class="card"><h3>🗺️ نقشه حرارتی بازار</h3>
+ <p class="small">۶۰ ارز بزرگ بازار؛ اندازه هر خانه از ارزش بازار و رنگش از تغییر ۲۴ ساعته است: 🟢 سبز یعنی رشد و 🔴 قرمز یعنی ریزش. روی هر خانه بزن تا جزئیات همان ارز باز شود. منبع: CoinGecko.</p>
+ <div class="seg" id="heatSeg">
+  <button data-heat="24h" class="on" onclick="setHeatMode('24h')">تغییر ۲۴ ساعته</button>
+  <button data-heat="1h" onclick="setHeatMode('1h')">تغییر ۱ ساعته</button>
+  <button data-heat="7d" onclick="setHeatMode('7d')">تغییر ۷ روزه</button>
+ </div>
+ <div id="heatMap" class="heatWrap"><div class="loading">در حال دریافت داده بازار…</div></div>
+ <p class="small" id="heatTime"></p></div>
+</section>
+<section id="tab-gas" class="tab">
+ <div class="card"><h3>⛽ کارمزد شبکه‌ها (Gas)</h3>
+ <p class="small">کارمزد لحظه‌ای شبکه‌های اصلی از RPC عمومی خود شبکه‌ها و mempool.space برای بیت‌کوین. هزینه انتقال تقریبی است و به نوع تراکنش و شلوغی لحظه‌ای شبکه بستگی دارد؛ عدد نهایی را کیف پول هنگام ارسال نشان می‌دهد.</p>
+ <button class="btn" onclick="loadGas(true,this)">🔄 بروزرسانی کارمزدها</button>
+ <div class="small" id="gasStatus"></div>
+ <div id="gasList"><div class="loading">در حال دریافت کارمزد شبکه‌ها…</div></div></div>
+</section>
+<section id="tab-events" class="tab">
+ <div class="card"><h3>🔓 آنلاک توکن‌ها و رویدادهای مهم</h3>
+ <p class="small">تقویم آنلاک توکن‌ها (Token Unlock) در منبع عمومی رایگان و قابل اعتماد در دسترس نیست (DefiLlama برای این داده اشتراک پولی می‌خواهد)؛ برای همین تاریخ ساختگی نمایش داده نمی‌شود. آنلاک بزرگ یعنی عرضه جدید و معمولاً فشار فروش؛ قبل از خرید هر ارز، برنامه آنلاکش را از سایت رسمی پروژه و TokenUnlocks بررسی کن.</p>
+ <div class="warnBox">⚪ داده آنلاک لحظه‌ای در این نسخه موجود نیست؛ رویدادهای مهم اقتصادی و تیترهای خبری زیر، جایگزین شفاف آن هستند.</div></div>
+ <div class="card"><h3>🗓️ رویدادهای اقتصادی مهم پیش‌رو (آمریکا)</h3>
+ <p class="small">زمان انتشار تقریبی و به وقت تهران است؛ آلارم قبل از رویدادهای مهم در بخش «🇺🇸 اقتصاد آمریکا» قابل تنظیم است.</p>
+ <div id="evEcon"></div></div>
+ <div class="card"><h3>📰 تیترهای مهم پروژه‌ها و بازار</h3>
+ <button class="btn" onclick="loadEventNews(this)">🔄 دریافت تیترها</button>
+ <div id="evNews" style="margin-top:8px"><div class="loading">در حال دریافت تیترها…</div></div></div>
+</section>
+<section id="tab-backtest" class="tab">
+ <div class="card"><h3>📈 بک‌تست ساده استراتژی</h3>
+ <p class="small">استراتژی را روی کندل‌های گذشته همان ارز امتحان می‌کند تا ببینی اگر در گذشته با این قانون معامله می‌کردی چه می‌شد. کارمزد ۰٫۱٪ در هر خرید و فروش حساب شده است.</p>
+ <p class="small">⚠️ نتیجه گذشته، آینده را تضمین نمی‌کند؛ بک‌تست ساده است و اسلیپیج، فاندینگ و نقدشوندگی را ندارد. مشاوره مالی نیست.</p>
+ <label>ارز</label><select id="btCoin"></select>
+ <div class="grid2"><div><label>تایم‌فریم</label><select id="btTf">
+  <option value="15m">۱۵ دقیقه</option><option value="1h">۱ ساعته</option>
+  <option value="4h" selected>۴ ساعته</option><option value="1d">روزانه</option><option value="1w">هفتگی</option></select></div>
+ <div><label>استراتژی</label><select id="btStrategy">
+  <option value="rsi">RSI: خرید زیر ۳۰، فروش بالای ۷۰</option>
+  <option value="ema">تقاطع EMA20 و EMA50</option>
+  <option value="macd">تقاطع MACD و خط سیگنال</option></select></div></div>
+ <button class="btn" onclick="runBacktest(this)">▶️ اجرای بک‌تست</button>
+ <div id="btOut"></div></div>
+</section>
+<section id="tab-journal" class="tab">
+ <div class="card"><h3>📓 ژورنال معاملات من</h3>
+ <p class="small">معامله‌هایت را دستی ثبت کن تا سود/ضرر تحقق‌یافته (با روش FIFO) و سود/ضرر بازت را ببینی. فقط روی همین گوشی ذخیره می‌شود و به صرافی وصل نیست.</p>
+ <label>نماد ارز (انگلیسی)</label><input id="jrSymbol" placeholder="BTC" style="direction:ltr;text-align:left">
+ <div class="grid2"><div><label>نوع</label><select id="jrSide"><option value="buy">🟢 خرید</option><option value="sell">🔴 فروش</option></select></div>
+ <div><label>تاریخ</label><input id="jrDate" type="date"></div></div>
+ <div class="grid2"><div><label>مقدار</label><input id="jrAmount" type="number" inputmode="decimal" placeholder="0.05"></div>
+ <div><label>قیمت (دلار)</label><input id="jrPrice" type="number" inputmode="decimal" placeholder="90000"></div></div>
+ <label>یادداشت (اختیاری)</label><input id="jrNote" placeholder="مثلاً: خرید پله‌ای، دلیل ورود…">
+ <button class="btn" onclick="addJournal()">➕ ثبت معامله در ژورنال</button>
+ <div id="jrSummary"></div>
+ <div id="jrList"></div>
+ <button class="btn" onclick="exportJournalCsv()">📤 خروجی CSV ژورنال (اشتراک‌گذاری)</button></div>
+</section>
+<section id="tab-paper" class="tab">
+ <div class="card"><h3>🧪 معامله آزمایشی (پول مجازی)</h3>
+ <p class="small">این بخش <b>تستی و برای یادگیری</b> است؛ پول واقعی نیست و سفارش واقعی ثبت نمی‌شود. با موجودی مجازی ۱۰٬۰۰۰ تتر شروع می‌کنی و با قیمت زنده بازار خرید و فروش می‌کنی تا سیگنال‌ها را بدون ریسک امتحان کنی. کارمزد فرضی هر معامله ۰٫۱٪ است.</p>
+ <div id="paperSummary"></div>
+ <label>ارز</label><select id="ppCoin"></select>
+ <label>مبلغ معامله (تتر مجازی)</label><input id="ppUsd" type="number" inputmode="decimal" value="500">
+ <div class="grid2">
+  <button class="btn" onclick="paperTradeUI('buy')">🟢 خرید آزمایشی</button>
+  <button class="btn btnDanger" onclick="paperTradeUI('sell')">🔴 فروش آزمایشی</button>
+ </div>
+ <div id="paperPositions"></div>
+ <div id="paperHistory"></div>
+ <button class="btn btnDanger" onclick="resetPaper()">♻️ ریست حساب آزمایشی (برگشت به ۱۰٬۰۰۰ تتر)</button></div>
+</section>
+<section id="tab-safety" class="tab">
+ <div class="card"><h3>🛡️ بررسی امنیت توکن و کانترکت</h3>
+ <p class="small">آدرس کانترکت توکن را بچسبان و شبکه را انتخاب کن تا هانی‌پات، مالیات خرید/فروش، قابلیت چاپ توکن (Mint)، مالک قرارداد، نقدینگی و عمر استخر بررسی شود. منبع: GoPlus، Honeypot.is و DexScreener. نتیجه قطعی نیست؛ قبل از خرید حتماً خودت هم بررسی کن و مبلغ کم را اول تست کن.</p>
+ <label>شبکه</label><select id="sfChain">
+  <option value="ethereum">Ethereum (اتریوم)</option>
+  <option value="bsc">BNB Chain</option>
+  <option value="polygon">Polygon</option>
+  <option value="arbitrum">Arbitrum</option>
+  <option value="optimism">Optimism</option>
+  <option value="base">Base</option>
+  <option value="avalanche">Avalanche</option>
+  <option value="solana">Solana (سولانا)</option>
+  <option value="tron">Tron (ترون)</option>
+ </select>
+ <label>آدرس کانترکت</label><input id="sfAddr" placeholder="0x..." style="direction:ltr;text-align:left"><div class="copyRow"><button class="miniBtn" onclick="pasteInto('sfAddr')">📋 چسباندن کانترکت</button></div>
+ <button class="btn" onclick="runSafety(this)">🛡️ بررسی امنیت توکن</button>
+ <div id="sfOut"></div></div>
+</section>
+<section id="tab-newpairs" class="tab">
+ <div class="card"><h3>🔎 اسکنر جفت‌ارزهای جدید DEX</h3>
+ <p class="small">تازه‌ترین استخرهای ساخته‌شده در DEXها از GeckoTerminal و تازه‌ترین توکن‌های معرفی‌شده در DexScreener. ⚠️ بیشتر توکن‌های جدید پرریسک یا کلاهبرداری‌اند؛ نقدینگی کم و عمر کوتاه یعنی خطر راگ‌پول. لینک‌ها فقط از داده اصلی می‌آیند و دامنه‌شان با فهرست رسمی چک می‌شود.</p>
+ <div class="grid2"><div><label>شبکه</label><select id="npChain">
+  <option value="all">همه شبکه‌ها</option><option value="eth">Ethereum</option>
+  <option value="bsc">BNB Chain</option><option value="solana">Solana</option><option value="base">Base</option>
+ </select></div>
+ <div><label>حداقل نقدینگی</label><select id="npMinLiq">
+  <option value="0">بدون فیلتر</option><option value="1000">بالای ۱ هزار دلار</option>
+  <option value="10000" selected>بالای ۱۰ هزار دلار</option><option value="50000">بالای ۵۰ هزار دلار</option>
+ </select></div></div>
+ <button class="btn" onclick="loadNewPairs(this)">🔄 دریافت جفت‌ارزهای جدید</button>
+ <div id="npList"><div class="loading">برای دریافت، دکمه بالا را بزن…</div></div></div>
+</section>
+<section id="tab-daily" class="tab">
+ <div class="card"><h3>📰 خلاصه روزانه بازار</h3>
+ <p class="small">گزارش کوتاه فارسی از وضعیت امروز بازار: بیت‌کوین و اتریوم، دامیننس‌ها، ترس و طمع، داغ‌ترین ارزها، قوی‌ترین سیگنال‌ها، هشدارهای پامپ/دامپ، طلا و رویدادهای اقتصادی امروز آمریکا. از داده‌های همین برنامه ساخته می‌شود.</p>
+ <button class="btn" onclick="renderDaily()">🔄 ساخت خلاصه امروز</button>
+ <button class="btn" onclick="shareDaily()">↗ اشتراک‌گذاری خلاصه</button>
+ <div id="dailyOut"></div>
+ <h4>⏰ اعلان صبحگاهی خلاصه</h4>
+ <div class="chkRow"><span>📰 فرستادن خلاصه روزانه با اعلان</span><input type="checkbox" id="dailyOn" onchange="saveDailySettings()"></div>
+ <label>ساعت ارسال</label><input id="dailyTime" type="time" value="09:00" onchange="saveDailySettings()">
+ <p class="small">اعلان وقتی برنامه باز است ارسال می‌شود؛ با روشن بودن «فعالیت در پس‌زمینه» در تنظیمات، آلارم‌های اصلی هنگام بسته بودن برنامه هم می‌آیند. صدا و لرزش طبق تنظیمات آلارم است.</p></div>
+</section>
+<section id="tab-orderbook" class="tab">
+ <div class="card"><h3>📚 دفتر سفارش و دیوارهای خرید/فروش</h3>
+ <p class="small">سفارش‌های خرید (Bid) و فروش (Ask) ارزهای اصلی از Binance و در صورت عدم دسترسی OKX. دیوار خرید بزرگ نزدیک قیمت یعنی حمایت احتمالی و دیوار فروش بزرگ یعنی مقاومت احتمالی؛ سفارش‌ها می‌توانند جعلی یا لحظه‌ای حذف شوند، پس قطعی نیست.</p>
+ <label>ارز</label><select id="obCoin"></select>
+ <button class="btn" onclick="loadOrderBookUI(this)">🔄 دریافت دفتر سفارش</button>
+ <div id="obOut"></div></div>
+</section>
+<section id="tab-corr" class="tab">
+ <div class="card"><h3>🔗 همبستگی ارزها با بیت‌کوین</h3>
+ <p class="small">ضریب همبستگی بازده روزانه ۳۰ روز اخیر هر ارز با بیت‌کوین (بین ۱- تا ۱+). نزدیک ۱+ یعنی تقریباً با بیت‌کوین حرکت می‌کند؛ نزدیک صفر یعنی مستقل‌تر؛ منفی یعنی برعکس بیت‌کوین. برای تنوع‌بخشی پورتفوی مفید است. منبع کندل: Binance/OKX.</p>
+ <button class="btn" onclick="loadCorrelationList(this)">🔄 محاسبه همبستگی ۲۵ ارز برتر</button>
+ <div id="corrList"></div></div>
+</section>
+<section id="tab-screener" class="tab">
+ <div class="card"><h3>🔎 اسکرینر ارزها</h3>
+ <p class="small">با فیلتر دلخواه خودت ارزها را پیدا کن؛ مثلاً RSI زیر ۳۰ و حجم بالا. روی هر نتیجه بزن تا جزئیات ارز باز شود. RSI با دکمه «محاسبه RSI» برای ارزهای فیلترشده از کندل روزانه Binance/OKX حساب می‌شود.</p>
+ <div class="copyRow">
+  <button class="miniBtn" onclick="applyScreenerPreset('oversold')">📉 اشباع فروش + حجم بالا</button>
+  <button class="miniBtn" onclick="applyScreenerPreset('momentum')">🚀 مومنتوم قوی</button>
+  <button class="miniBtn" onclick="applyScreenerPreset('pump')">🚨 پتانسیل پامپ</button>
+  <button class="miniBtn" onclick="applyScreenerPreset('safe')">🛡️ بزرگ و نقدشونده</button>
+  <button class="miniBtn" onclick="applyScreenerPreset('ath')">🏆 نزدیک سقف تاریخی</button>
+  <button class="miniBtn" onclick="applyScreenerPreset('clear')">🧹 پاک کردن فیلترها</button>
+ </div>
+ <div class="grid2">
+  <div><label>تغییر ۱ ساعته حداقل ٪</label><input id="scrH1Min" type="number" step="any" placeholder="مثلاً -2"></div>
+  <div><label>تغییر ۱ ساعته حداکثر ٪</label><input id="scrH1Max" type="number" step="any"></div>
+  <div><label>تغییر ۲۴ ساعته حداقل ٪</label><input id="scrH24Min" type="number" step="any"></div>
+  <div><label>تغییر ۲۴ ساعته حداکثر ٪</label><input id="scrH24Max" type="number" step="any"></div>
+  <div><label>تغییر ۷ روزه حداقل ٪</label><input id="scrD7Min" type="number" step="any"></div>
+  <div><label>تغییر ۷ روزه حداکثر ٪</label><input id="scrD7Max" type="number" step="any"></div>
+  <div><label>حداقل حجم ۲۴ ساعته (میلیون دلار)</label><input id="scrVolMin" type="number" step="any" placeholder="مثلاً 50"></div>
+  <div><label>حداقل ارزش بازار (میلیون دلار)</label><input id="scrMcapMin" type="number" step="any" placeholder="مثلاً 500"></div>
+  <div><label>RSI حداقل</label><input id="scrRsiMin" type="number" step="any" placeholder="0"></div>
+  <div><label>RSI حداکثر</label><input id="scrRsiMax" type="number" step="any" placeholder="30"></div>
+  <div><label>امتیاز سیگنال حداقل</label><input id="scrSigMin" type="number" step="any" placeholder="مثلاً 20"></div>
+  <div><label>امتیاز سیگنال حداکثر</label><input id="scrSigMax" type="number" step="any"></div>
+  <div><label>امتیاز پامپ حداقل</label><input id="scrPumpMin" type="number" step="any" placeholder="مثلاً 50"></div>
+  <div><label>امتیاز دامپ حداکثر</label><input id="scrDumpMax" type="number" step="any" placeholder="مثلاً 40"></div>
+  <div><label>حداکثر فاصله از سقف تاریخی ٪</label><input id="scrAthMax" type="number" step="any" placeholder="مثلاً 30"></div>
+  <div><label>مرتب‌سازی</label><select id="scrSort">
+   <option value="mcap">ارزش بازار</option><option value="vol">حجم</option><option value="h24">تغییر ۲۴ ساعته</option>
+   <option value="h1">تغییر ۱ ساعته</option><option value="sig">امتیاز سیگنال</option><option value="pump">امتیاز پامپ</option>
+   <option value="rsiAsc">RSI کم به زیاد</option><option value="ath">نزدیک‌ترین به سقف تاریخی</option></select></div>
+ </div>
+ <div class="chkRow"><span>⭐ فقط علاقه‌مندی‌ها</span><input type="checkbox" id="scrFavOnly"></div>
+ <button class="btn" onclick="runScreener(false,this)">🔎 اعمال فیلترها</button>
+ <button class="btn" onclick="runScreener(true,this)">📈 محاسبه RSI و اعمال فیلترها</button>
+ <div class="grid2"><div><label>نام فیلتر ذخیره‌شده</label><input id="scrPresetName" placeholder="مثلاً فیلتر من"></div>
+ <div><label>&nbsp;</label><button class="btn" onclick="saveScreenerPreset()">💾 ذخیره این فیلتر</button></div></div>
+ <div id="scrPresets" class="copyRow"></div>
+ <div id="scrOut"><p class="small">فیلترها را انتخاب و «اعمال فیلترها» را بزن.</p></div></div>
+</section>
+<section id="tab-wallets" class="tab">
+ <div class="card"><h3>👛 ردیابی کیف پول (فقط مشاهده)</h3>
+ <p class="small">آدرس <b>عمومی</b> کیف پول خودت یا نهنگ‌ها را اضافه کن تا موجودی، توکن‌ها و جابه‌جایی‌های اخیرش را ببینی. ⚠️ <b>هرگز کلید خصوصی، عبارت بازیابی (Seed) یا رمز کیف پول را وارد نکن</b>؛ این برنامه اصلاً آن‌ها را نمی‌خواهد و برای دیدن موجودی فقط آدرس عمومی کافی است. هرکس کلید خصوصی یا سید تو را بخواهد کلاهبردار است.</p>
+ <label>نام دلخواه (مثلاً کیف پول من / نهنگ بیت‌کوین)</label><input id="walLabel" placeholder="مثلاً نهنگ ۱">
+ <label>شبکه</label><select id="walChain">
+  <option value="ethereum">Ethereum (اتریوم)</option><option value="bsc">BNB Chain</option><option value="polygon">Polygon</option>
+  <option value="arbitrum">Arbitrum</option><option value="base">Base</option><option value="avalanche">Avalanche</option>
+  <option value="optimism">Optimism</option><option value="tron">Tron (ترون)</option><option value="solana">Solana (سولانا)</option>
+  <option value="bitcoin">Bitcoin (بیت‌کوین)</option></select>
+ <label>آدرس عمومی کیف پول</label><input id="walAddr" placeholder="0x… / T… / آدرس سولانا یا بیت‌کوین" style="direction:ltr;text-align:left">
+ <div class="copyRow"><button class="miniBtn" onclick="pasteInto('walAddr')">📋 چسباندن آدرس</button></div>
+ <label>آلارم جابه‌جایی بزرگ از چند دلار به بالا؟</label><input id="walThreshold" type="number" value="50000">
+ <button class="btn" onclick="addWallet()">➕ افزودن کیف پول</button>
+ <button class="btn" onclick="refreshWallets(true,this)">🔄 بروزرسانی همه کیف پول‌ها</button>
+ <p class="small">منابع عمومی: RPC شبکه‌ها، Blockscout، TronGrid، mempool.space و Solana RPC. بعضی توکن‌ها ممکن است نمایش داده نشوند؛ ارزش دلاری توکن‌های ناشناخته حساب نمی‌شود تا عدد ساختگی نبینی.</p>
+ <div id="walList"></div></div>
+</section>
+<section id="tab-global" class="tab">
+ <div class="card"><h3>🌍 بازارهای جهانی</h3>
+ <p class="small">شاخص‌های بورس آمریکا، نفت و شاخص دلار کنار کریپتو؛ چون حرکت آن‌ها روی ریسک‌پذیری بازار و قیمت ارزها اثر می‌گذارد. منبع: Yahoo Finance (داده عمومی)؛ در صورت عدم پاسخ، بخش خالی و شفاف نشان داده می‌شود.</p>
+ <button class="btn" onclick="loadGlobalMarkets(true,this)">🔄 بروزرسانی بازارهای جهانی</button>
+ <div id="globalOut"><div class="loading">در حال دریافت بازارهای جهانی…</div></div></div>
+</section>
+<section id="tab-liqmap" class="tab">
+ <div class="card"><h3>🗺️ نقشه لیکویید فیوچرز (تقریبی)</h3>
+ <p class="small">⚠️ این نقشه <b>مدل تقریبی</b> است، نه داده واقعی لیکویید صرافی‌ها. محدوده‌هایی را نشان می‌دهد که اگر قیمت به آن‌ها برسد، احتمال لیکویید شدن لانگ‌ها یا شورت‌های اهرمی بیشتر می‌شود؛ بر اساس قیمت فعلی، سود باز (Open Interest)، فاندینگ و نسبت لانگ/شورت برآورد می‌شود.</p>
+ <label>ارز</label><select id="liqCoin"></select>
+ <button class="btn" onclick="loadLiqMap(this)">🗺️ ساخت نقشه لیکویید تقریبی</button>
+ <div id="liqOut"><p class="small">ارز را انتخاب و دکمه را بزن.</p></div></div>
+</section>
+<section id="tab-calendar" class="tab">
+ <div class="card"><h3>📅 تقویم هاوینگ و رویدادهای بزرگ</h3>
+ <div id="halvingBox"><div class="loading">در حال دریافت ارتفاع بلاک بیت‌کوین…</div></div>
+ <button class="btn" onclick="loadHalving(this)">🔄 بروزرسانی هاوینگ</button>
+ <h4>🇺🇸 رویدادهای مهم اقتصادی پیش‌رو</h4><div id="calEcon"></div>
+ <p class="small">تاریخ هاوینگ از ارتفاع بلاک فعلی و میانگین ۱۰ دقیقه برای هر بلاک <b>برآورد</b> می‌شود و ممکن است چند روز جابه‌جا شود. رویدادهای پروژه‌ها (آپگرید، آنلاک و…) منبع عمومی معتبر و رایگان ندارند و تاریخ ساختگی نمایش داده نمی‌شود؛ برای آن‌ها بخش «📰 اخبار بازار» و «🔓 آنلاک توکن‌ها و رویدادها» را ببین.</p>
+ <button class="btn" onclick="gotoTab('events')">🔓 آنلاک توکن‌ها و رویدادها</button>
+ <button class="btn" onclick="gotoTab('econ')">🇺🇸 داده‌های اقتصادی آمریکا</button></div>
+</section>
+<section id="tab-checklist" class="tab">
+ <div class="card"><h3>✅ چک‌لیست امنیت قبل از خرید</h3>
+ <p class="small">قبل از خرید هر ارز این چک‌لیست را کامل کن. بخشی از موارد از داده برنامه خودکار پر می‌شود و بقیه را خودت تیک می‌زنی؛ تیک‌ها برای هر ارز روی گوشی ذخیره می‌شوند.</p>
+ <label>ارز</label><select id="chkCoin" onchange="renderChecklist()"></select>
+ <div id="chkOut"></div></div>
+</section>
+<section id="tab-learn" class="tab">
+ <div class="card"><h3>🎓 آموزش داخل برنامه</h3>
+ <p class="small">درس‌های کوتاه و ساده فارسی برای یادگیری قدم‌به‌قدم. هر درس را که خواندی تیک بزن تا پیشرفتت ذخیره شود.</p>
+ <div id="learnProgress"></div><div id="learnList"></div></div>
+ <div class="card"><h3>📖 واژه‌نامه کریپتو</h3><div id="glossaryList"></div></div>
+ <div class="card"><h3>🧪 آزمون کوتاه</h3><div id="quizBox"></div></div>
+</section>
+<section id="tab-tether" class="tab">
+ <div class="card"><h3>💵 نرخ تتر بازار ایران (چندمنبعی)</h3>
+ <p class="small">قیمت تتر به تومان از چند صرافی ایرانی کنار هم، با اختلاف قیمت و بهترین خرید و فروش. قیمت‌ها لحظه‌ای عوض می‌شوند و کارمزد صرافی جدا حساب می‌شود؛ قبل از معامله داخل خود صرافی چک کن.</p>
+ <button class="btn" onclick="loadTetherRates(true,this)">🔄 بروزرسانی نرخ تتر</button>
+ <div id="tetherOut"><div class="loading">در حال دریافت نرخ تتر از صرافی‌های ایرانی…</div></div></div>
+</section>
+<section id="tab-assistant" class="tab"><div class="card"><h3>🎙️ دستیار صوتی فارسی</h3><p class="small">روی دکمه میکروفون بزن و فارسی صحبت کن، یا دستور را تایپ کن. مثال‌ها: «قیمت بیت کوین» · «سیگنال اتریوم» · «آلارم بیت کوین بالای ۱۰۰ هزار» · «ایردراپ‌ها» · «DCA» · «پورتفوی من» · «خلاصه بازار»</p><button class="btn" id="micBtn" onclick="startAssistant()">🎙️ صحبت کن</button><label>یا دستور را تایپ کن</label><input id="assistantText" placeholder="قیمت بیت کوین"><button class="btn" onclick="runAssistantCommand(document.getElementById('assistantText').value)">▶️ اجرا کن</button><div id="assistantLog" style="margin-top:8px"></div><p class="small">جواب دستیار هم نوشته و هم با صدای فارسی خوانده می‌شود. اگر تشخیص گفتار فارسی روی گوشی نباشد، تایپ کردن همیشه کار می‌کند. سیگنال‌ها قطعی نیستند.</p></div></section><section id="tab-chat" class="tab">
+ <div class="card"><h3>🤖 دستیار متنی هوشمند</h3>
+ <p class="small">از داده‌های خود برنامه جواب می‌دهد؛ مدل هوش مصنوعی آنلاین نیست و اینترنت جدا نمی‌خواهد. بپرس: «قیمت بیت کوین چنده؟» · «چرا سولانا پامپ می‌کنه؟» · «RSI یعنی چی؟» · «ریسک پورتفوی من چقدره؟» · «امتیاز ریسک بازار» · «بهترین سیگنال خرید»</p>
+ <div id="chatRiskBox"></div>
+ <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">
+  <button class="miniBtn" onclick="askChat('خلاصه بازار')">📰 خلاصه بازار</button>
+  <button class="miniBtn" onclick="askChat('بهترین سیگنال خرید')">🟢 بهترین سیگنال خرید</button>
+  <button class="miniBtn" onclick="askChat('امتیاز ریسک بازار')">🎯 ریسک بازار</button>
+  <button class="miniBtn" onclick="askChat('ریسک پورتفوی من')">💼 ریسک پورتفوی</button>
+  <button class="miniBtn" onclick="askChat('نرخ تتر')">💵 نرخ تتر</button>
+ </div>
+ <label>سؤالت را بنویس</label><input id="chatInput" placeholder="مثلاً: چرا اتریوم دامپ می‌کنه؟" onkeydown="if(event.key==='Enter')askChat()">
+ <button class="btn" onclick="askChat()">🤖 بپرس</button>
+ <button class="btn" onclick="gotoTab('assistant')">🎙️ با صدا بپرس (دستیار صوتی)</button>
+ <div id="chatLog" style="margin-top:8px"></div>
+ <p class="small">جواب‌ها از قیمت، سیگنال، عوامل پامپ/دامپ و پورتفوی همین برنامه ساخته می‌شود و مشاوره مالی نیست.</p></div>
+</section>
+<section id="tab-bots" class="tab">
+ <div class="card"><h3>🤖 شبیه‌ساز ربات DCA و گرید (تستی)</h3>
+ <p class="small">⚠️ این بخش <b>شبیه‌سازی آموزشی با پول مجازی</b> روی کندل‌های گذشته است؛ سفارش واقعی ثبت نمی‌شود و سود گذشته، آینده را تضمین نمی‌کند. ربات واقعی در بازار رنج/روندی می‌تواند ضرر بدهد.</p>
+ <label>ارز</label><select id="botCoin"></select>
+ <label>سرمایه مجازی (تتر)</label><input id="botCapital" type="number" inputmode="decimal" value="1000">
+ <h4>📅 ربات DCA (خرید پله‌ای منظم)</h4>
+ <label>فاصله هر خرید</label><select id="dcaStep"><option value="1">هر روز</option><option value="7" selected>هر هفته</option><option value="14">هر دو هفته</option><option value="30">هر ماه</option></select>
+ <button class="btn" onclick="runDcaBot(this)">▶️ شبیه‌سازی DCA روی یک سال گذشته</button>
+ <h4>🕸️ ربات گرید (خرید پایین، فروش یک پله بالاتر)</h4>
+ <label>کف بازه نسبت به قیمت شروع (٪)</label><input id="gridLowPct" type="number" inputmode="decimal" value="-20">
+ <label>سقف بازه نسبت به قیمت شروع (٪)</label><input id="gridHighPct" type="number" inputmode="decimal" value="20">
+ <label>تعداد پله‌های گرید</label><input id="gridCount" type="number" inputmode="numeric" value="10">
+ <button class="btn" onclick="runGridBot(this)">▶️ شبیه‌سازی گرید روی یک سال گذشته</button>
+ <div id="botOut" style="margin-top:8px"></div>
+ <h4>💾 ربات‌های ذخیره‌شده من</h4><div id="botSaved"></div></div>
+</section>
+<section id="tab-watchgroups" class="tab">
+ <div class="card"><h3>👥 گروه‌بندی دیده‌بان</h3>
+ <p class="small">ارزها را در گروه‌های جدا بچین؛ مثل «اصلی»، «میم‌کوین» و «هوش مصنوعی». برای هر گروه میانگین تغییر و سیگنال می‌بینی و می‌توانی آلارم سیگنال قوی همان گروه را روشن کنی.</p>
+ <label>نام گروه جدید</label><input id="wgName" placeholder="مثلاً: دیفای">
+ <button class="btn" onclick="addWatchGroup()">➕ ساخت گروه</button>
+ <div id="wgList" style="margin-top:8px"></div></div>
+</section>
+<section id="tab-taxfee" class="tab">
+ <div class="card"><h3>🧮 مالیات و کارمزد معاملات (برآورد)</h3>
+ <p class="small">⚠️ قانون قطعی و نهایی مالیات کریپتو در ایران برای همه حالت‌ها روشن نیست؛ این فقط <b>برآورد آموزشی</b> با نرخ‌هایی است که خودت وارد می‌کنی و <b>مشاوره مالیاتی نیست</b>. نرخ کارمزد را از صرافی خودت چک کن.</p>
+ <label>پیش‌فرض کارمزد صرافی (قابل ویرایش)</label><select id="taxPreset" onchange="applyTaxPreset()"><option value="0.25">نوبیتکس بازار تومانی ~۰٫۲۵٪</option><option value="0.35">والکس ~۰٫۳۵٪</option><option value="0.35">بیت‌پین ~۰٫۳۵٪</option><option value="0.1">صرافی خارجی ~۰٫۱٪</option><option value="0">دستی</option></select>
+ <label>قیمت خرید (دلار)</label><input id="taxBuy" type="number" inputmode="decimal" placeholder="100">
+ <label>قیمت فروش (دلار)</label><input id="taxSell" type="number" inputmode="decimal" placeholder="120">
+ <label>مقدار ارز</label><input id="taxAmt" type="number" inputmode="decimal" placeholder="1">
+ <label>کارمزد خرید (٪)</label><input id="taxFeeBuy" type="number" inputmode="decimal" value="0.25">
+ <label>کارمزد فروش (٪)</label><input id="taxFeeSell" type="number" inputmode="decimal" value="0.25">
+ <label>مالیات بر سود (٪) — خودت تعیین کن</label><input id="taxRate" type="number" inputmode="decimal" value="0">
+ <button class="btn" onclick="runTaxCalc()">🧮 محاسبه سود خالص</button>
+ <div id="taxOut" style="margin-top:8px"></div></div>
+</section>
+<section id="tab-mining" class="tab">
+ <div class="card"><h3>⛏️ ماشین‌حساب ماینینگ (برآورد)</h3>
+ <p class="small">برآورد ساده بر اساس سهم هش‌ریت تو از شبکه؛ سختی شبکه، قیمت و هزینه برق مدام عوض می‌شود و سود تضمینی نیست.</p>
+ <label>هش‌ریت دستگاه تو (TH/s)</label><input id="mineHash" type="number" inputmode="decimal" value="100">
+ <label>هش‌ریت کل شبکه (EH/s) — بیت‌کوین حدود صدها</label><input id="mineNet" type="number" inputmode="decimal" value="700">
+ <label>پاداش هر بلاک (BTC)</label><input id="mineReward" type="number" inputmode="decimal" value="3.125">
+ <label>قیمت بیت‌کوین (دلار) — خالی = قیمت زنده برنامه</label><input id="minePrice" type="number" inputmode="decimal" placeholder="خودکار">
+ <label>مصرف برق دستگاه (وات)</label><input id="mineWatt" type="number" inputmode="decimal" value="3000">
+ <label>قیمت برق (دلار به ازای kWh)</label><input id="mineElec" type="number" inputmode="decimal" value="0.05">
+ <label>کارمزد استخر ماینینگ (٪)</label><input id="minePool" type="number" inputmode="decimal" value="1">
+ <button class="btn" onclick="runMiningCalc()">⛏️ محاسبه سود ماینینگ</button>
+ <div id="mineOut" style="margin-top:8px"></div></div>
+ <div class="card"><h3>🥩 استیکینگ و سود سپرده</h3>
+ <label>مبلغ (دلار)</label><input id="stakeAmt" type="number" inputmode="decimal" value="1000">
+ <label>سود سالانه APY (٪)</label><input id="stakeApy" type="number" inputmode="decimal" value="5">
+ <label>مدت (روز)</label><input id="stakeDays" type="number" inputmode="numeric" value="365">
+ <button class="btn" onclick="runStakeCalc()">🥩 محاسبه سود استیکینگ</button>
+ <div id="stakeOut" style="margin-top:8px"></div>
+ <h4>💰 بهترین APYهای فعلی از بخش وام و سود</h4>
+ <button class="btn" onclick="loadStakePools(this)">🔄 دریافت بهترین سودها</button>
+ <div id="stakePools"></div>
+ <p class="small">APY متغیر و غیرتضمینی است؛ ریسک قرارداد هوشمند، قفل شدن دارایی و ریزش قیمت خود ارز را در نظر بگیر.</p></div>
+</section>
+<section id="tab-nft" class="tab">
+ <div class="card"><h3>🖼️ کف قیمت NFTهای معروف</h3>
+ <p class="small">کف قیمت (ارزان‌ترین آیتم) کالکشن‌های معروف از CoinGecko عمومی. NFT نقدشوندگی کمی دارد و کف قیمت لزوماً قیمت فروش واقعی تو نیست.</p>
+ <button class="btn" onclick="loadNftFloors(true,this)">🔄 بروزرسانی کف قیمت NFTها</button>
+ <div id="nftOut"><div class="loading">در حال دریافت کف قیمت‌ها…</div></div></div>
+</section>
+<section id="tab-linkcheck" class="tab">
+ <div class="card"><h3>🛡️ بررسی لینک مشکوک و فیشینگ</h3>
+ <p class="small">لینکی که برایت فرستاده‌اند را این‌جا بچسبان تا <b>بدون باز کردن</b> بررسی شود: دامنه رسمی است یا جعلی، لینک کوتاه است، حرف‌های شبیه‌ساز دارد یا نه.</p>
+ <label>لینک مشکوک</label><input id="linkInput" placeholder="https://…" style="direction:ltr;text-align:left">
+ <button class="btn" onclick="runLinkCheck()">🛡️ بررسی کن (باز نمی‌شود)</button>
+ <div id="linkOut" style="margin-top:8px"></div>
+ <p class="small">اگر لینک مشکوک بود، رویش نزن و رمز/کد تأیید/سید را هیچ‌جا وارد نکن؛ آدرس رسمی صرافی را خودت دستی در مرورگر بنویس.</p></div>
+</section>
+<section id="tab-airdrops" class="tab">
+ <div class="card"><h3>🎁 ایردراپ‌های معتبر و آموزش</h3>
+ <p class="small">جدیدترین راهنماهای ایردراپ از <b>Airdrops.io</b> و خبرهای ایردراپ از سایت‌های ایرانی <b>ارزدیجیتال</b> و <b>میهن بلاکچین</b>، با منبع و تاریخ هر مورد. مهلت و پاداش فقط اگر خود منبع گفته باشد نشان داده می‌شود؛ عدد ساختگی نیست.</p>
+ <p class="small">🛡️ <b>قانون طلایی:</b> هیچ ایردراپ معتبری سید/کلید خصوصی نمی‌خواهد و برای گرفتن پاداش پول نمی‌گیرد. کیف پول اصلی را وصل نکن؛ یک کیف پول جدا (burner) با موجودی کم بساز. لینک‌ها فقط از دامنه‌های رسمی شناخته‌شده‌اند و دامنه کنار هر لینک نوشته شده.</p>
+ <label>جست‌وجو در ایردراپ‌ها</label><input id="adSearch" placeholder="نام پروژه یا شبکه…" oninput="renderAirdrops()">
+ <div class="seg" id="adFilterSeg">
+  <button data-adf="all" onclick="setAdFilter('all')">همه</button>
+  <button data-adf="free" onclick="setAdFilter('free')">🆓 رایگان/کم‌هزینه</button>
+  <button data-adf="new" onclick="setAdFilter('new')">🆕 جدیدترین</button>
+  <button data-adf="saved" onclick="setAdFilter('saved')">🔖 ذخیره‌شده‌ها</button>
+ </div>
+ <button class="btn" onclick="loadAirdrops(true,this)">🔄 بروزرسانی ایردراپ‌ها</button>
+ <p class="small" id="adUpdated">آخرین بروزرسانی: هنوز دریافت نشده</p>
+ <p class="small">ایردراپ‌های جدید خودکار از منابع زنده عمومی داخل برنامه تازه می‌شوند (هر بار باز کردن بخش، اگر از آخرین دریافت بیش از ۶ ساعت گذشته باشد) و هر هفته هم ایردراپ‌های معتبر جدید بررسی و در صورت نیاز با آپدیت برنامه معرفی می‌شوند.</p>
+ <div id="adOut"><div class="loading">در حال دریافت ایردراپ‌ها از منابع معتبر…</div></div></div>
+ <div class="card"><h3>🔗 منابع رسمی ایردراپ (ضد فیشینگ)</h3>
+ <div id="adSources"></div>
+ <h4>🚩 چک‌لیست کلاهبرداری ایردراپ</h4>
+ <p class="small">• سید/کلید خصوصی خواست؟ ❌ کلاهبرداری قطعی<br>• برای «فعال‌سازی» یا «آزاد کردن» پاداش پول خواست؟ ❌<br>• لینک از پیام خصوصی تلگرام/توییتر آمد و دامنه‌اش با سایت رسمی فرق دارد؟ ❌<br>• وعده سود تضمینی و شمارش معکوس فشاردهنده؟ ⚠️ مشکوک<br>• فقط از لینک رسمی داخل همین برنامه یا سایت رسمی پروژه وارد شو و با کیف پول جدا کار کن ✅</p></div>
+</section>
+
+<section id="tab-dca" class="tab">
+ <div class="card"><h3>🪜 DCA هوشمند اسپات</h3>
+  <p class="small">DCA یعنی خرید پله‌ای با مبلغ ثابت در زمان‌های منظم تا میانگین قیمت خریدت بهتر شود و از نوسان کمتر آسیب ببینی. وقتی نوبت هر پله رسید، برنامه با نمودار (RSI، روند EMA، فاصله از سقف تاریخی، حمایت و نوسان)، داده آنچین بیت‌کوین، ترس و طمع، دامیننس‌ها و سیگنال اجماعی امتیاز زمان‌بندی می‌دهد و آلارم <b>«الان وقت DCA هست»</b> می‌فرستد. خرید واقعی انجام نمی‌شود؛ خودت در صرافی می‌خری و این‌جا «خریدم» را ثبت می‌کنی یا خرید آزمایشی می‌زنی.</p>
+  <label>ارز</label><select id="dcaCoin"></select>
+  <div class="grid2"><div><label>مبلغ هر پله</label><input id="dcaAmount" type="number" inputmode="decimal" placeholder="50"></div>
+  <div><label>واحد مبلغ</label><select id="dcaUnit"><option value="usd">دلار</option><option value="toman">تومان</option></select></div></div>
+  <div class="grid2"><div><label>تناوب</label><select id="dcaFreq"><option value="1">روزانه</option><option value="7" selected>هفتگی</option><option value="30">ماهانه</option><option value="custom">دلخواه (روز)</option></select></div>
+  <div><label>هر چند روز؟ (برای دلخواه)</label><input id="dcaCustomDays" type="number" inputmode="numeric" placeholder="مثلاً ۳"></div></div>
+  <div class="grid2"><div><label>بودجه کل برنامه (دلار)</label><input id="dcaBudget" type="number" inputmode="decimal" placeholder="مثلاً ۱۰۰۰"></div>
+  <div><label>تاریخ شروع</label><input id="dcaStart" type="date"></div></div>
+  <button class="btn" onclick="addDcaPlan()">➕ ساخت برنامه DCA</button>
+  <p class="small">مبلغ پیشنهادی هر پله بر اساس امتیاز زمان‌بندی و ریسک‌پذیری‌ات کم یا زیاد می‌شود، ولی هیچ‌وقت از بودجه باقی‌مانده بیشتر نمی‌شود. آلارم وقتی برنامه باز است می‌آید؛ با روشن بودن «فعالیت در پس‌زمینه» در تنظیمات، هنگام بسته بودن برنامه هم می‌آید. DCA سود را تضمین نمی‌کند.</p>
+  <div id="dcaPlans"></div></div>
+</section>
+<section id="tab-qr" class="tab">
+ <div class="card"><h3>📷 اسکن QR کانترکت و آدرس کیف پول</h3>
+  <p class="small">کد QR آدرس کانترکت یا کیف پول را با دوربین اسکن کن؛ بعد می‌توانی همان‌جا سرچ، بررسی امنیت یا ردیابی کیف پول را انجام دهی. اجازه دوربین فقط هنگام زدن دکمه اسکن خواسته می‌شود و تصویر جایی ذخیره یا ارسال نمی‌شود.</p>
+  <button class="btn" onclick="startQrScan()">📷 اسکن با دوربین</button>
+  <label>یا آدرس/لینک را دستی بچسبان</label><input id="qrManual" placeholder="0x… / T… / https://…" style="direction:ltr;text-align:left">
+  <div class="grid2"><button class="btn" onclick="handleSharedText(document.getElementById('qrManual').value)">🔍 بررسی متن</button>
+  <button class="btn" onclick="pasteInto('qrManual')">📋 چسباندن</button></div>
+  <div id="qrOut"></div>
+  <p class="small">📤 از هر برنامه دیگری هم می‌توانی لینک، کانترکت یا آدرس را با «اشتراک‌گذاری» به «کریپتوپالس» بفرستی تا خودکار بررسی شود.</p></div>
+ <div class="card"><h3>📊 ویجت نمودار ارز</h3>
+  <p class="small">روی صفحه اصلی گوشی نگه دار ← ویجت‌ها ← «ویجت نمودار ارز» کریپتوپالس را اضافه کن؛ همان‌جا ارز را انتخاب می‌کنی. یا ارز پیش‌فرض ویجت را این‌جا عوض کن:</p>
+  <label>نماد ارز ویجت (انگلیسی)</label><input id="chartWidgetCoin" placeholder="BTC" style="direction:ltr;text-align:left">
+  <button class="btn" onclick="saveChartWidgetCoinUI()">💾 ذخیره ارز ویجت نمودار</button>
+  <p class="small">ویجت نمودار ۷ روزه و قیمت را نشان می‌دهد و با زدن روی آن، همان ارز در برنامه باز می‌شود. هر ۳۰ دقیقه تازه می‌شود.</p></div>
+</section>
+<section id="tab-goals" class="tab">
+ <div class="card"><h3>🎯 هدف پس‌انداز و سرمایه‌گذاری</h3>
+  <p class="small">هدف مبلغ و تاریخ را مشخص کن؛ برنامه پیشرفت، مبلغ ماهانه لازم و پیش‌بینی با سود فرضی را حساب می‌کند و برای خرید پله‌ای یادآوری می‌دهد. پیش‌بینی تضمینی نیست و بازار می‌تواند برعکس حرکت کند.</p>
+  <label>نام هدف</label><input id="goalName" placeholder="مثلاً خرید ۰٫۱ بیت‌کوین">
+  <div class="grid2"><div><label>مبلغ هدف (دلار)</label><input id="goalTarget" type="number" inputmode="decimal" placeholder="5000"></div>
+  <div><label>پس‌انداز فعلی (دلار)</label><input id="goalCurrent" type="number" inputmode="decimal" placeholder="500"></div></div>
+  <div class="grid2"><div><label>واریز ماهانه (دلار)</label><input id="goalMonthly" type="number" inputmode="decimal" placeholder="200"></div>
+  <div><label>تاریخ هدف</label><input id="goalDate" type="date"></div></div>
+  <div class="grid2"><div><label>سود سالانه فرضی (٪)</label><input id="goalReturn" type="number" inputmode="decimal" value="0"></div>
+  <div><label>روز یادآوری ماهانه</label><input id="goalRemindDay" type="number" inputmode="numeric" value="1" min="1" max="28"></div></div>
+  <button class="btn" onclick="addGoal()">➕ ساخت هدف</button>
+  <div id="goalList"></div></div>
+</section>
+<section id="tab-onchain" class="tab">
+ <div class="card"><h3>⛓️ شاخص‌های آنچین بیت‌کوین</h3>
+  <p class="small">داده واقعی شبکه بیت‌کوین از منابع عمومی Coin Metrics و mempool.space؛ برای فهم اینکه بازار در چه فازی است و نهنگ‌ها به صرافی می‌فرستند یا از صرافی بیرون می‌کشند. شاخصی که منبع رایگان معتبر ندارد، «ناموجود» نشان داده می‌شود و عدد ساختگی نیست.</p>
+  <button class="btn" onclick="loadOnchain(true,this)">🔄 بروزرسانی داده آنچین</button>
+  <div id="onchainOut"><div class="loading">در حال دریافت داده آنچین…</div></div></div>
+</section>
+
+<section id="tab-volprofile" class="tab"><div class="card"><h3>📐 پروفایل حجم و سطوح مهم</h3>
+<p class="small">حجم معامله در هر محدوده قیمت از کندل‌های صرافی؛ <b>POC</b> پرحجم‌ترین قیمت، <b>VAH/VAL</b> سقف و کف ناحیه ارزش (۷۰٪ حجم). سطوح تقریبی‌اند و حمایت/مقاومت قطعی نیستند.</p>
+<label>ارز</label><select id="vpCoin"></select><label>تایم‌فریم</label>
+<select id="vpTf"><option value="1h">۱ ساعته</option><option value="4h" selected>۴ ساعته</option><option value="1d">روزانه</option></select>
+<button class="btn" onclick="loadVolProfile(this)">📐 محاسبه پروفایل حجم</button><div id="vpOut"></div></div></section>
+<section id="tab-cycle" class="tab"><div class="card"><h3>🌈 شاخص‌های چرخه بیت‌کوین</h3>
+<p class="small">مدل‌های چرخه‌ای تقریبی از کندل روزانه بیت‌کوین و داده بازار؛ سقف/کف قطعی پیش‌بینی نمی‌کنند.</p>
+<button class="btn" onclick="loadCycle(this)">🌈 محاسبه شاخص‌های چرخه</button><div id="cycleOut"><div class="loading">در حال محاسبه…</div></div></div></section>
+<section id="tab-breadth" class="tab"><div class="card"><h3>📊 پهنای بازار (Market Breadth)</h3>
+<p class="small">سلامت کلی بازار: چند ارز بالا می‌روند، چند ارز بالای EMA50 روزانه‌اند و سقف/کف جدید تقریبی.</p>
+<button class="btn" onclick="loadBreadth(this)">📊 محاسبه پهنای بازار</button><div id="breadthOut"><div class="loading">در حال محاسبه…</div></div></div></section>
+<section id="tab-alarmcenter" class="tab"><div class="card"><h3>🧾 مرکز یکپارچه آلارم‌ها</h3>
+<p class="small">همه آلارم‌ها (خرید/فروش، پامپ/دامپ، حد ضرر، ایردراپ، اقتصادی و…) در یک صندوق؛ خوانده‌نشده‌ها برجسته‌اند.</p>
+<div class="seg"><button data-acf="all" class="on" onclick="setAlarmCenterFilter('all')">همه</button><button data-acf="unread" onclick="setAlarmCenterFilter('unread')">خوانده‌نشده</button><button data-acf="buy" onclick="setAlarmCenterFilter('buy')">خرید</button><button data-acf="sell" onclick="setAlarmCenterFilter('sell')">فروش</button><button data-acf="pump" onclick="setAlarmCenterFilter('pump')">پامپ/دامپ</button></div>
+<button class="btn" onclick="markAllAlarmsRead()">✅ همه را خوانده‌شده کن</button><div id="alarmCenter"></div></div></section>
+<section id="tab-datahealth" class="tab"><div class="card"><h3>🩺 وضعیت سلامت داده‌ها</h3>
+<p class="small">هر منبع زنده بررسی می‌شود؛ امتیاز کیفیت داده روی اطمینان سیگنال‌ها اثر می‌گذارد (کیفیت پایین = اطمینان کمتر و سیگنال محتاط‌تر).</p>
+<button class="btn" onclick="loadDataHealth(this)">🩺 بررسی منابع داده</button><div id="healthOut"><div class="loading">در حال بررسی…</div></div></div></section>
+<section id="tab-tradeplan" class="tab"><div class="card"><h3>📋 برنامه معامله حرفه‌ای</h3>
+<p class="small">قبل از ورود، چک‌لیست را کامل کن و برنامه را با ورود، حد ضرر، هدف، نسبت سود به زیان و حجم موقعیت ذخیره یا اشتراک‌گذاری کن.</p>
+<label>ارز (نماد)</label><input id="tpSym" placeholder="BTC">
+<label>جهت</label><select id="tpDir"><option value="long">🟢 خرید / لانگ</option><option value="short">🔴 فروش / شورت</option></select>
+<label>قیمت ورود (دلار)</label><input id="tpEntry" type="number" step="any">
+<label>حد ضرر (دلار)</label><input id="tpStop" type="number" step="any">
+<label>هدف (دلار)</label><input id="tpTarget" type="number" step="any">
+<label>سرمایه (دلار)</label><input id="tpCapital" type="number" step="any" value="1000">
+<label>ریسک هر معامله (٪ سرمایه)</label><input id="tpRisk" type="number" step="any" value="1">
+<h4>✅ چک‌لیست قبل از معامله</h4><div id="tpChecks"></div>
+<button class="btn" onclick="calcTradePlan()">📋 محاسبه و ساخت برنامه</button><div id="tpOut"></div>
+<h4>برنامه‌های ذخیره‌شده</h4><div id="tpSaved"></div></div>
+<div class="card"><h3>📤 خروجی Excel / CSV</h3>
+<p class="small">پورتفوی، ژورنال و سیگنال‌های فعلی را به‌صورت CSV (قابل باز شدن در Excel) اشتراک‌گذاری یا کپی کن.</p>
+<button class="btn" onclick="exportCsv('portfolio')">💼 خروجی پورتفوی</button>
+<button class="btn" onclick="exportCsv('journal')">📓 خروجی ژورنال</button>
+<button class="btn" onclick="exportCsv('signals')">🚦 خروجی سیگنال‌ها</button>
+<div id="csvOut"></div></div></section>
+<section id="tab-shareapp" class="tab">
+ <div class="card"><div style="text-align:center"><svg class="appLogo" width="72" height="72" viewBox="0 0 108 108" role="img" aria-label="لوگوی کریپتوپالس" style="vertical-align:middle;border-radius:18px;box-shadow:0 6px 18px rgba(0,0,0,.35)"><defs><linearGradient id="lgq" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#071030"/><stop offset=".45" stop-color="#4c1d95"/><stop offset=".8" stop-color="#0891b2"/><stop offset="1" stop-color="#059669"/></linearGradient><radialGradient id="cgq" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fde68a"/><stop offset=".55" stop-color="#fbbf24"/><stop offset="1" stop-color="#d97706"/></radialGradient></defs><rect width="108" height="108" rx="24" fill="url(#lgq)"/><circle cx="54" cy="54" r="30" fill="#92400e"/><circle cx="54" cy="52" r="30" fill="url(#cgq)"/><circle cx="54" cy="52" r="23" fill="none" stroke="#fef3c7" stroke-width="2.5"/><polyline points="34,60 45,60 50,48 56,70 61,56 70,46" fill="none" stroke="#047857" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><polyline points="34,60 45,60 50,48 56,70 61,56 70,46" fill="none" stroke="#34ffc4" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><polygon points="80,38 71,39 78,47" fill="#34ffc4"/><path d="M82 22 l1.6 5 5 1.6 -5 1.6 -1.6 5 -1.6 -5 -5 -1.6 5 -1.6z" fill="#fff"/></svg><div style="font-weight:800">کریپتوپالس</div><div class="small">نبض زنده بازار ارز دیجیتال</div></div><h3>📤 اشتراک‌گذاری برنامه «کریپتوپالس»</h3>
+ <p class="small">برنامه را با دیگران به اشتراک بگذار؛ فایل نصب (APK) همین نسخه نصب‌شده روی گوشی تو فرستاده می‌شود تا گیرنده بتواند نصبش کند. داده‌های شخصی، تنظیمات، پورتفوی و کلیدها داخل فایل ارسالی نیست؛ فقط خود برنامه است.</p>
+ <p class="small">📖 خلاصه معرفی برای گیرنده: «کریپتوپالس» — نبض زنده بازار ارز دیجیتال، دستیار فارسی ارز دیجیتال ساخته <b>سعید اسعدی</b> است؛ قیمت لحظه‌ای دلار و تومان، سیگنال اسپات و فیوچرز، هشدار پامپ و دامپ، ایردراپ معتبر، DCA هوشمند، پورتفوی و امنیت ضد فیشینگ دارد. متن معرفی کامل همراه فایل و متن ارسالی فرستاده می‌شود و داخل خود برنامه هم در بخش «📖 معرفی برنامه» هست.</p>
+ <button class="btn" onclick="gotoTab('intro')">📖 دیدن معرفی برنامه</button>
+ <button class="btn" onclick="shareAppVia('shareit')">📡 ارسال با SHAREit</button>
+ <button class="btn" onclick="shareAppVia('quickshare')">⚡ ارسال با Quick Share / بلوتوث</button>
+ <button class="btn" onclick="shareAppVia('bluetooth')">🔵 ارسال با بلوتوث</button>
+ <button class="btn" onclick="shareAppApk()">📤 ارسال فایل برنامه (APK)</button>
+ <button class="btn" onclick="shareAppText()">✉️ ارسال متن معرفی</button>
+ <button class="btn" onclick="copyAppIntro()">📋 کپی متن معرفی</button>
+ <p class="small" id="shareAppStatus"></p>
+ <p class="small">⚠️ به گیرنده بگو برنامه را فقط از منبع معتبر و از خود تو بگیرد و هنگام نصب، اجازه «نصب از منبع ناشناس» را فقط برای همان برنامه‌ای بدهد که فایل را با آن باز می‌کند. سیگنال‌های برنامه سود را تضمین نمی‌کنند.</p></div>
+</section>
+<section id="tab-intro" class="tab">
+ <div class="card"><div style="text-align:center;padding:6px 0"><svg class="appLogo" width="96" height="96" viewBox="0 0 108 108" role="img" aria-label="لوگوی کریپتوپالس" style="vertical-align:middle;border-radius:24px;box-shadow:0 6px 18px rgba(0,0,0,.35)"><defs><linearGradient id="lgi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#071030"/><stop offset=".45" stop-color="#4c1d95"/><stop offset=".8" stop-color="#0891b2"/><stop offset="1" stop-color="#059669"/></linearGradient><radialGradient id="cgi" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fde68a"/><stop offset=".55" stop-color="#fbbf24"/><stop offset="1" stop-color="#d97706"/></radialGradient></defs><rect width="108" height="108" rx="24" fill="url(#lgi)"/><circle cx="54" cy="54" r="30" fill="#92400e"/><circle cx="54" cy="52" r="30" fill="url(#cgi)"/><circle cx="54" cy="52" r="23" fill="none" stroke="#fef3c7" stroke-width="2.5"/><polyline points="34,60 45,60 50,48 56,70 61,56 70,46" fill="none" stroke="#047857" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><polyline points="34,60 45,60 50,48 56,70 61,56 70,46" fill="none" stroke="#34ffc4" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><polygon points="80,38 71,39 78,47" fill="#34ffc4"/><path d="M82 22 l1.6 5 5 1.6 -5 1.6 -1.6 5 -1.6 -5 -5 -1.6 5 -1.6z" fill="#fff"/></svg><div style="font-size:22px;font-weight:800;margin-top:6px">کریپتوپالس</div><div class="small">CryptoPulse — نبض زنده بازار ارز دیجیتال</div></div><h3>📖 معرفی برنامه «کریپتوپالس»</h3>
+ <p>سلام! 👋 «کریپتوپالس» (CryptoPulse) — نبض زنده بازار ارز دیجیتال؛ یک دستیار فارسی بازار ارز دیجیتال است که قیمت‌ها، سیگنال‌ها و ابزارهای مهم معامله را یکجا و ساده جلویت می‌گذارد تا سریع‌تر و با ریسک کمتر تصمیم بگیری.</p>
+ <p class="small">💓 کریپتوپالس، نسخه جدید برنامه «سیگنال» است؛ همان برنامه با نام تجاری تازه و همه امکانات قبلی.</p>
+ <div class="chkRow"><span>🛠️ سازنده</span><b>سعید اسعدی</b></div>
+ <div class="chkRow"><span>🔢 نسخه</span><b>۹٫۴ (85)</b></div></div>
+ <div class="card"><h3>✨ این برنامه به چه درد می‌خورد؟</h3>
+ <p class="small">🚦 <b>سیگنال خرید و فروش اسپات و فیوچرز</b> با امتیاز اطمینان، ناحیه ورود، حد ضرر و هدف؛ وقتی بازار خنثی یا پرریسک است می‌گوید «صبر کن».<br>
+ 🚨 <b>آلارم پامپ و دامپ</b> و آلارم خرید/فروش با صدا، لرزش و اعلان.<br>
+ 💵 <b>قیمت لحظه‌ای دلار و تومان</b> برای همه ارزها، با سرچ اسم انگلیسی و کانترکت و محل خرید امن CEX و DEX.<br>
+ 🎁 <b>ایردراپ‌های معتبر</b> با آموزش قدم‌به‌قدم فارسی و لینک رسمی ضد فیشینگ.<br>
+ 🪜 <b>DCA هوشمند</b> که با نمودار و داده آنچین می‌گوید الان وقت خرید پله‌ای هست یا صبر کن.<br>
+ 💼 <b>پورتفوی، حد ضرر و هدف</b>، ژورنال معاملات و تحلیل سود و زیان.<br>
+ 🛡️ <b>امنیت و ضد فیشینگ:</b> بررسی توکن و کانترکت، بررسی لینک مشکوک و چک‌لیست قبل از خرید.<br>
+ 🎓 <b>آموزش فارسی و معامله تستی</b> اسپات و فیوچرز با پول مجازی، بدون ریسک پول واقعی.</p></div>
+ <div class="card"><h3>🚀 شروع در ۳ قدم</h3>
+ <p class="small">۱) از تب «🪙 بازار» قیمت ارزها را ببین و ارزهای موردعلاقه‌ات را با ⭐ نشانه‌دار کن.<br>
+ ۲) از تب «🚦 سیگنال» و «🎯 فیوچرز» سیگنال‌ها را ببین؛ فقط سیگنال قوی با اطمینان بالا را جدی بگیر و حد ضرر را رعایت کن.<br>
+ ۳) از «🧭 همه بخش‌ها» به همه امکان‌ها برس و پرکاربردها را به دسترسی سریع سنجاق کن؛ آلارم‌ها را هم در «🔔 آلارم‌ها» تنظیم کن.</p></div>
+ <div class="card"><h3>⚠️ هشدارهای مهم</h3>
+ <p class="small">• سیگنال‌ها <b>سود را تضمین نمی‌کنند</b>؛ ابزار کمکی‌اند، نه مشاوره مالی. همیشه حد ضرر و مدیریت سرمایه داشته باش و پولی را وارد نکن که تحمل از دست دادنش را نداری.<br>
+ • <b>هرگز</b> عبارت بازیابی (Seed)، کلید خصوصی یا رمز صرافی‌ات را به هیچ‌کس و هیچ برنامه‌ای نده؛ این برنامه هیچ‌وقت آن‌ها را نمی‌خواهد.<br>
+ • برنامه و آپدیت را فقط از منبع معتبر بگیر و قبل از کلیک، دامنه لینک‌های خرید و ایردراپ را چک کن.</p>
+ <button class="btn" onclick="startIconTour()">🎓 آموزش آیکون‌ها</button>
+ <button class="btn" onclick="gotoTab('market')">🪙 شروع با بازار</button>
+ <button class="btn" onclick="gotoTab('shareapp')">📤 اشتراک‌گذاری برنامه با دیگران</button></div>
+</section>
+<section id="tab-rebalance" class="tab"><div class="card"><h3>⚖️ متعادل‌سازی پورتفوی</h3>
+<p class="small">برای هر دارایی درصد هدف بگذار؛ برنامه انحراف از هدف (دریفت) را حساب می‌کند و می‌گوید چقدر بخری یا بفروشی تا پورتفوی به ترکیب هدف برگردد. فقط روی پورتفوی فعال حساب می‌شود و معامله واقعی انجام نمی‌دهد.</p>
+<div class="seg"><button onclick="rebPreset('safe')">🛡️ محافظه‌کار</button><button onclick="rebPreset('balanced')">⚖️ متعادل</button><button onclick="rebPreset('bold')">🔥 جسور</button></div>
+<div id="rebOut"><div class="loading">در حال محاسبه پورتفوی…</div></div>
+<button class="btn" onclick="renderRebalance()">🔄 محاسبه دوباره</button>
+<p class="small">⚠️ فروش برای متعادل‌سازی کارمزد و ممکن است مالیات داشته باشد؛ اگر انحراف کمتر از ۵٪ است معمولاً دست نزن. درصدهای هدف را خودت بر اساس ریسک‌پذیری‌ات انتخاب کن؛ این پیشنهاد مالی نیست.</p></div></section>
+<section id="tab-crisis" class="tab"><div class="card"><h3>🚨 مدیریت بحران بازار</h3>
+<p class="small">وقتی بازار می‌ریزد یا پامپ ناگهانی می‌کند، قدم‌به‌قدم این چک‌لیست را برو تا تصمیم هیجانی نگیری. وضعیت فعلی بازار و پورتفوی‌ات پایین آمده است.</p>
+<div id="crisisState"><div class="loading">در حال بررسی وضعیت بازار…</div></div>
+<h4>✅ چک‌لیست بحران</h4><div id="crisisChecks"></div>
+<h4>🏦 ماشین‌حساب پارک کردن در استیبل‌کوین</h4>
+<label>چند درصد از پورتفوی را موقت به تتر تبدیل کنم؟ <span id="parkPctVal">۳۰٪</span></label>
+<input type="range" id="parkPct" min="0" max="100" step="5" value="30" oninput="renderCrisis()">
+<div id="parkOut"></div>
+<button class="btn" onclick="gotoTab('portfolio')">💼 بررسی موقعیت‌ها و حد ضررها</button>
+<button class="btn" onclick="gotoTab('alerts')">🔔 تنظیم آلارم قیمت</button>
+<p class="small">⚠️ فروش اضطراری در کف و خرید هیجانی در سقف، رایج‌ترین دلیل ضرر است. این چک‌لیست ابزار مدیریت ریسک است، نه دستور خرید و فروش.</p></div></section>
+<section id="tab-sync" class="tab"><div class="card"><h3>🔄 همگام‌سازی بین دو گوشی</h3>
+<p class="small">تنظیمات، علاقه‌مندی‌ها، پورتفوی، آلارم‌ها و برنامه‌های DCA را بدون ابر و بدون اینترنت، با QR یا کد متنی به گوشی دوم منتقل کن.</p>
+<p class="small">🛡️ <b>هشدار امنیتی:</b> این کد حاوی اطلاعات پورتفوی و تنظیمات توست؛ فقط به گوشی خودت منتقلش کن و برای کسی نفرست. رمز PIN و اثر انگشت منتقل نمی‌شوند.</p>
+<button class="btn" onclick="makeSyncCode()">📤 ساخت کد همگام‌سازی این گوشی</button>
+<div id="syncOut"></div>
+<h4>📥 دریافت از گوشی دیگر</h4>
+<div class="copyRow"><button class="miniBtn" onclick="pasteInto('syncIn')">📋 چسباندن کد همگام‌سازی</button></div><textarea id="syncIn" rows="4" placeholder="کدهای SIGSYNC1 را اینجا بچسبان (هر بخش در یک خط)…" style="width:100%;background:var(--input);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px;font-family:inherit;direction:ltr;text-align:left"></textarea>
+<button class="btn" onclick="scanSyncQr()">📷 اسکن QR گوشی دیگر</button>
+<button class="btn" onclick="importSyncCode()">♻️ وارد کردن و جایگزینی داده‌ها</button>
+<p class="small">وارد کردن، داده‌های فعلی این گوشی را با داده گوشی مبدأ جایگزین می‌کند؛ قبلش از بخش تنظیمات پشتیبان بگیر.</p></div></section>
+<section id="tab-caladd" class="tab"><div class="card"><h3>🗓️ افزودن به تقویم گوشی</h3>
+<p class="small">رویدادهای اقتصادی آمریکا و ایردراپ‌های ذخیره‌شده را با یادآوری به تقویم گوشی اضافه کن تا حتی وقتی برنامه بسته است یادت بیاید. تاریخ رویدادهای اقتصادی تقریبی است.</p>
+<button class="btn" onclick="renderCalAdd()">🔄 نمایش رویدادها</button>
+<div id="calOut"><div class="loading">در حال آماده‌سازی رویدادها…</div></div></div></section>
+<section id="tab-fxconv" class="tab"><div class="card"><h3>🌐 مبدل ارزهای جهانی و واحدها</h3>
+<p class="small">نرخ دلار، یورو، لیر و درهم از منبع عمومی نرخ ارز و تومان از نرخ تتر بازار ایران؛ اگر نرخ زنده نیامد، عدد ساختگی نشان داده نمی‌شود.</p>
+<label>مبلغ</label><input id="fxAmt" type="number" inputmode="decimal" value="100" oninput="renderFx()">
+<div class="grid2"><div><label>از</label><select id="fxFrom" onchange="renderFx()"><option value="USD">🇺🇸 دلار USD</option><option value="EUR">🇪🇺 یورو EUR</option><option value="TRY">🇹🇷 لیر TRY</option><option value="AED">🇦🇪 درهم AED</option><option value="TOMAN">🇮🇷 تومان</option></select></div>
+<div><label>به</label><select id="fxTo" onchange="renderFx()"><option value="TOMAN">🇮🇷 تومان</option><option value="USD">🇺🇸 دلار USD</option><option value="EUR">🇪🇺 یورو EUR</option><option value="TRY">🇹🇷 لیر TRY</option><option value="AED">🇦🇪 درهم AED</option></select></div></div>
+<button class="btn" onclick="loadFxRates(true,this)">🔄 بروزرسانی نرخ‌ها</button>
+<div id="fxOut"></div>
+<h4>🪙 واحدهای کریپتو و طلا</h4>
+<label>مقدار</label><input id="unitAmt" type="number" inputmode="decimal" value="1" oninput="renderUnits()">
+<label>واحد</label><select id="unitFrom" onchange="renderUnits()"><option value="btc">بیت‌کوین BTC</option><option value="sat">ساتوشی</option><option value="eth">اتریوم ETH</option><option value="gwei">Gwei</option><option value="wei">Wei</option><option value="oz">انس طلا</option><option value="gram24">گرم طلای ۲۴ عیار</option><option value="gram18">گرم طلای ۱۸ عیار</option><option value="mesghal">مثقال طلا</option></select>
+<div id="unitOut"></div></div></section>
+<section id="tab-newsfa" class="tab"><div class="card"><h3>📰 اخبار مهم به فارسی</h3>
+<p class="small">تیترهای مهم CoinDesk و Cointelegraph با ترجمه و خلاصه ماشینی فارسی بر اساس واژه‌نامه بازار؛ ترجمه دقیق نیست و برای تصمیم مهم، متن اصلی را از لینک خبر بخوان.</p>
+<button class="btn" onclick="loadNewsFa(true,this)">🔄 دریافت و ترجمه اخبار</button>
+<div id="newsFaOut"><div class="loading">برای دریافت اخبار دکمه بالا را بزن.</div></div></div></section>
+<section id="tab-defillama" class="tab">
+ <div class="card"><h3>🦙 دیفای‌لاما (DefiLlama)</h3>
+ <p class="small">داده‌های دیفای از DefiLlama: TVL کل و زنجیره‌ها، پروتکل‌های برتر، حجم DEXها، کارمزد و درآمد پروتکل‌ها، استیبل‌کوین‌ها و مینت/برن، پل‌ها و هک‌های امنیتی. همه مبلغ‌ها دلار و تومان‌اند و لینک‌ها فقط به دامنه رسمی defillama.com می‌روند.</p>
+ <button class="btn" onclick="loadDefiLlama(true,this)">🔄 بروزرسانی داده‌های دیفای‌لاما</button>
+ <div class="small" id="llamaStatus"></div>
+ <div class="seg" style="flex-wrap:wrap">
+  <button data-llamatab="overview" class="on" onclick="setLlamaTab('overview')">🦙 نمای کلی</button>
+  <button data-llamatab="chains" onclick="setLlamaTab('chains')">⛓️ زنجیره‌ها</button>
+  <button data-llamatab="protocols" onclick="setLlamaTab('protocols')">🧩 پروتکل‌ها</button>
+  <button data-llamatab="dexfees" onclick="setLlamaTab('dexfees')">🔀 حجم و کارمزد</button>
+  <button data-llamatab="stable" onclick="setLlamaTab('stable')">🪙 استیبل‌کوین</button>
+  <button data-llamatab="bridges" onclick="setLlamaTab('bridges')">🌉 پل‌ها</button>
+  <button data-llamatab="hacks" onclick="setLlamaTab('hacks')">🚨 هک‌ها</button>
+ </div></div>
+ <div id="llama-overview"><div class="loading">در حال دریافت از DefiLlama…</div></div>
+ <div id="llama-chains" style="display:none"></div>
+ <div id="llama-protocols" style="display:none"></div>
+ <div id="llama-dexfees" style="display:none"></div>
+ <div id="llama-stable" style="display:none"></div>
+ <div id="llama-bridges" style="display:none"></div>
+ <div id="llama-hacks" style="display:none"></div>
+</section>
+<section id="tab-walletguide" class="tab">
+ <div class="card"><h3>👛 کیف پول‌های معتبر</h3>
+ <p class="small">فقط چند کیف پول منتخب، معتبر و کاربردی برای بیت‌کوین و بقیه ارزها؛ نه همه کیف پول‌ها. برای هرکدام نوع، ارزها و شبکه‌ها، کاربرد، مزایا و معایب و <b>آدرس سایت رسمی و لینک دانلود رسمی</b> با دامنه مقصد نوشته شده تا فیشینگ نشوی. لینک‌ها فقط به دامنه رسمی فهرست سفید می‌روند و لینک تأییدنشده قابل کلیک نیست.</p>
+ <input id="walletSearch" type="search" placeholder="🔍 جست‌وجوی کیف پول… مثلاً Ledger، بیت‌کوین، سولانا" oninput="renderWalletGuide()" autocomplete="off">
+ <div class="seg" style="flex-wrap:wrap" id="walletFilters">
+  <button data-wf="all" class="on" onclick="setWalletFilter('all')">همه</button>
+  <button data-wf="btc" onclick="setWalletFilter('btc')">₿ بیت‌کوین</button>
+  <button data-wf="eth" onclick="setWalletFilter('eth')">Ξ اتریوم</button>
+  <button data-wf="sol" onclick="setWalletFilter('sol')">◎ سولانا</button>
+  <button data-wf="ton" onclick="setWalletFilter('ton')">💎 تون</button>
+  <button data-wf="hardware" onclick="setWalletFilter('hardware')">🔐 سخت‌افزاری</button>
+  <button data-wf="mobile" onclick="setWalletFilter('mobile')">📱 موبایل</button>
+ </div>
+ <div class="small" id="walletCount"></div></div>
+ <div id="walletGuideList"></div>
+ <div class="card"><h3>🛡️ راهنمای امنیت کیف پول</h3><div class="small">
+ ۱) فقط از <b>سایت رسمی یا فروشگاه رسمی</b> دانلود کن؛ تبلیغ، لینک تلگرام و APK ناشناس یعنی خطر کیف پول جعلی.<br>
+ ۲) قبل از دانلود و خرید، <b>دامنه را حرف‌به‌حرف</b> با آدرس رسمی همین بخش مقایسه کن.<br>
+ ۳) <b>عبارت بازیابی (Seed)</b> را هرگز آنلاین وارد نکن، عکس نگیر و برای هیچ‌کس نفرست؛ پشتیبان را آفلاین روی کاغذ/فلز نگه دار.<br>
+ ۴) اول <b>مبلغ کم آزمایشی</b> بفرست و شبکه و آدرس را چک کن، بعد مبلغ اصلی.<br>
+ ۵) کیف پول سخت‌افزاری را فقط از سایت رسمی یا فروشنده مجاز بخر و آدرس را روی صفحه خود دستگاه تأیید کن.<br>
+ ⚠️ اپ جعلی با اسم و آیکون مشابه زیاد است؛ اسم سازنده و دامنه رسمی را چک کن. این معرفی مشاوره مالی نیست و امنیت هیچ کیف پولی صددرصد تضمینی نیست.
+ </div></div>
+</section>
+<section id="tab-menu" class="tab">
+ <div class="card"><h3>🧭 همه بخش‌ها</h3><p class="small">همه ۶۶ امکان برنامه اینجاست؛ روی آیکون هر بخش بزن تا باز شود. با ستاره ⭐ بالای هر کارت، آن را به «دسترسی سریع من» سنجاق کن تا بالای صفحه بازار هم جلو چشمت باشد.</p>
+ <input id="featSearch" type="search" placeholder="🔍 جست‌وجوی بخش… مثلاً ایردراپ، فیوچرز، امنیت" oninput="renderFeatureMenu(this.value)" autocomplete="off"></div>
+ <div id="featMenu"></div>
+</section>
+<section id="tab-sources" class="tab"><div class="card"><h3>ℹ️ منابع و محدودیت‌ها</h3><div class="small" id="sourceText"></div></div></section>
+</main>
+<nav>
+ <button class="on" data-tab="market"><span class="ni">🪙</span>بازار</button>
+ <button data-tab="signals"><span class="ni">🚦</span>سیگنال</button>
+ <button data-tab="pumpdump"><span class="ni">🚨</span>پامپ/دامپ</button>
+ <button data-tab="futures"><span class="ni">🎯</span>فیوچرز</button>
+ <button data-tab="favs"><span class="ni">⭐</span>علاقه‌مندی</button>
+ <button data-tab="portfolio"><span class="ni">💼</span>پورتفوی</button>
+ <button data-tab="yield"><span class="ni">💰</span>وام و سود</button>
+ <button data-tab="menu"><span class="ni">🗂️</span>همه بخش‌ها</button>
+ <button data-tab="settings"><span class="ni">⚙️</span>تنظیمات</button>
+</nav>
+<div id="tourOverlay"></div><div id="tourSpot"></div><div id="tourCard" role="dialog" aria-label="آموزش آیکون‌ها"><h3 id="tourTitle"></h3><p class="small" id="tourBody" style="font-size:13px"></p><div id="tourDots"></div><div class="tourBtns"><button class="btn" id="tourPrev" onclick="tourStep(-1)">قبلی</button><button class="btn" id="tourNext" onclick="tourStep(1)">بعدی</button></div><button class="tourSkip" onclick="endTour(true)">رد کردن آموزش · دیگر نشان نده</button></div>
+<div id="lockScreen"><div class="lockBox">
+ <div class="lockIc">🔒</div><h2>کریپتوپالس قفل است</h2>
+ <p class="small">رمز PIN را وارد کن</p>
+ <input id="lockPin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" maxlength="8">
+ <div id="lockErr"></div>
+ <button class="btn" id="bioUnlockBtn" onclick="bioUnlock()" style="display:none">👆 با اثر انگشت باز کن</button>
+ <button class="btn" onclick="tryUnlock()">باز کردن قفل با رمز PIN</button>
+</div></div>
+<div id="ptrBar"><span class="ptrIc">⬇️</span><span id="ptrTxt">برای بروزرسانی بکش</span></div>
+<button id="fabAssistant" onclick="fabTap()" aria-label="دستیار صوتی و متنی" title="دستیار صوتی و متنی">🎙️</button>
+<div id="quickSheet" onclick="if(event.target===this)closeQuick()"><div class="sheet"><div class="sheetHandle"></div><div id="quickBody"></div></div></div>
+<div id="modal" onclick="if(event.target===this)closeModal()"><div class="sheet" id="coinSheet"><div class="sheetHandle" id="sheetHandle"></div><button id="closeModal" onclick="closeModal()">بستن ✕</button><div id="detail"></div></div></div>
+<script src="js/error-logger.js"></script>
+<script src="js/app.js"></script>
+<script src="js/settings-categories.js"></script>
+</body>
+</html>

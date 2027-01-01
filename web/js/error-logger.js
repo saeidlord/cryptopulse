@@ -1,0 +1,1 @@
+window.addEventListener('error',function(e){try{localStorage.setItem('cpLastError',String(e.message||e.type||'error')+' @'+(e.lineno||''))}catch(_){}});
